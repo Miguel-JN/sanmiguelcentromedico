@@ -512,7 +512,7 @@ const COLS=['servicios','medicos','pacientes','citas','ventas','gastos','whatsap
 const OPS=['pacientes','citas','ventas','gastos','whatsapp'];
 const APERTURA='2026-03-02';
 /* Catálogo real: horarios y precios enviados por la clínica por WhatsApp el 13 nov 2026 */
-const CATV=7;
+const CATV=8;
 const REAL_MEDS=[
  {id:'m-reina',nombre:'Dra. Gabriela Reyna Narváez',especialidad:'Odontología',horario:'Lunes a sábado · 9:00 am a 2:00 pm y 4:00 a 7:00 pm',destacado:false,directora:true,color:'#e8b4a0',notas:'Directora de San Miguel Centro Médico. Da la consulta dental.'},
  {id:'m-perez',nombre:'Dr. Jesús Orlando Pérez García',especialidad:'Ginecología y Obstetricia',horario:'Lunes, miércoles y viernes · 9:00 am a 2:00 pm, con previa cita. A veces abre un día extra de 9:00 am a 5:00 pm (él avisa).',destacado:true,color:'#f2c879',notas:'Ultrasonido estructural y obstétrico 2D, 3D y 4D. Paquete ginecológico.'},
@@ -524,23 +524,23 @@ const REAL_MEDS=[
  {id:'m-mondragon',nombre:'Griselda Mondragón González',especialidad:'Psicología y Tanatología',horario:'Miércoles después de las 3:00 pm',destacado:false,color:'#40d4e6',notas:'También auriculoterapia.'},
 ];
 const REAL_SVCS=[
- {id:'medicina-general',nombre:'Consulta médica general',categoria:'Consulta',precio:300,duracion:30,horario:'9:00 am a 2:00 pm y 5:00 a 9:00 pm',medicoId:'',descripcion:''},
- {id:'cardiologia',nombre:'Consulta de cardiología',categoria:'Especialidad',precio:1200,duracion:40,horario:'Una vez al mes',frecuencia:'Mensual',proximaVisita:'2026-12-05',medicoId:'',descripcion:'Viene junto con medicina interna.'},
- {id:'medicina-interna',nombre:'Consulta de medicina interna',categoria:'Especialidad',precio:0,duracion:40,horario:'Una vez al mes',frecuencia:'Mensual',proximaVisita:'2026-12-05',medicoId:'',descripcion:'Viene junto con cardiología.'},
+ {id:'medicina-general',nombre:'Consulta médica general',categoria:'Consulta',precio:300,duracion:30,horario:'Lunes a viernes 9:00 am a 2:00 pm y 4:00 a 8:00 pm · sábado y domingo 9:00 am a 5:00 pm',medicoId:'',descripcion:''},
+ {id:'cardiologia',nombre:'Consulta de cardiología',categoria:'Especialidad',precio:1200,duracion:40,horario:'1 o 2 veces al mes · 10:00 am a 2:00 pm, citas cada media hora',frecuencia:'1 o 2 veces al mes',proximaVisita:'2026-12-05',medicoId:'',descripcion:'Viene junto con medicina interna. Electrocardiograma $460 aparte.'},
+ {id:'medicina-interna',nombre:'Consulta de medicina interna',categoria:'Especialidad',precio:0,duracion:40,horario:'1 o 2 veces al mes · 10:00 am a 2:00 pm',frecuencia:'1 o 2 veces al mes',proximaVisita:'2026-12-05',medicoId:'',descripcion:'Viene junto con cardiología.'},
  {id:'ginecologia',nombre:'Consulta de ginecología',categoria:'Especialidad',precio:700,duracion:40,horario:'Lunes, miércoles y viernes · 9:00 am a 2:00 pm, con previa cita',medicoId:'m-perez',descripcion:'A veces el doctor abre un día extra de 9:00 am a 5:00 pm.'},
  {id:'paquete-gineco',nombre:'Paquete ginecológico',categoria:'Paquete',precio:1400,duracion:60,horario:'Lunes, miércoles y viernes · 9:00 am a 2:00 pm',medicoId:'m-perez',promo:true,descripcion:'Papanicolaou + colposcopía + consulta.'},
- {id:'us-obstetrico',nombre:'Ultrasonido obstétrico y estructural 2D · 3D · 4D',categoria:'Imagen',precio:0,duracion:40,horario:'Miércoles y sábados · con previa cita',medicoId:'m-mendez',promo:true,descripcion:'Desarrollo del bebé en detalle, detección temprana de anomalías. Estructural de 18 a 24 semanas. Porque cada imagen importa.'},
- {id:'ultrasonidos',nombre:'Ultrasonido general y Doppler',categoria:'Imagen',precio:0,duracion:30,horario:'Miércoles y sábados · con previa cita',medicoId:'m-mendez',descripcion:'Abdomen, renal y pélvico, tiroides, mama, testicular, endovaginal, tejidos blandos, Doppler carotídeo y de miembro pélvico.'},
- {id:'pediatria',nombre:'Consulta de pediatría',categoria:'Especialidad',precio:600,duracion:30,horario:'Un domingo cada 20 días a un mes',frecuencia:'Cada 20 a 30 días',proximaVisita:'2026-11-15',lleno:true,medicoId:'m-alaniz',descripcion:'La visita del 15 de noviembre ya está llena.'},
- {id:'traumatologia',nombre:'Consulta de traumatología',categoria:'Especialidad',precio:850,duracion:40,horario:'Cada 15 días · por lo regular miércoles o viernes',frecuencia:'Quincenal',medicoId:'',descripcion:''},
- {id:'nutricion',nombre:'Consulta de nutrición',categoria:'Especialidad',precio:350,duracion:45,horario:'La nutrióloga define días y horarios',medicoId:'m-lorenzo',descripcion:''},
- {id:'terapia-fisica',nombre:'Consulta de fisioterapia',categoria:'Rehabilitación',precio:450,duracion:50,horario:'Por las tardes · la fisioterapeuta da los horarios',medicoId:'m-casimiro',descripcion:'Esguinces, lesiones musculares y deportivas, masaje descontracturante, parálisis facial.'},
- {id:'quirofisico',nombre:'Consulta de quiropráctico',categoria:'Rehabilitación',precio:600,duracion:45,horario:'Martes cada 15 días',frecuencia:'Quincenal',medicoId:'m-martinez',descripcion:'Esguinces, lesiones musculares, masajes, parálisis facial.'},
- {id:'psicoterapia',nombre:'Consulta de psicología',categoria:'Salud mental',precio:350,duracion:50,horario:'Miércoles después de las 3:00 pm',medicoId:'m-mondragon',descripcion:'Psicoterapia y tanatología.'},
- {id:'auriculoterapia',nombre:'Auriculoterapia',categoria:'Salud mental',precio:0,duracion:30,horario:'Miércoles después de las 3:00 pm',medicoId:'m-mondragon',descripcion:''},
- {id:'dental',nombre:'Consulta dental',categoria:'Dental',precio:300,duracion:45,horario:'Lunes a sábado · 9:00 am a 2:00 pm y 4:00 a 7:00 pm',medicoId:'m-reina',descripcion:'Con la Dra. Gabriela Reyna Narváez, directora de la clínica.'},
- {id:'laboratorio',nombre:'Análisis clínicos',categoria:'Laboratorio',precio:0,duracion:15,horario:'Lunes a sábado · 7:00 am a 12:00 pm',medicoId:'',descripcion:'Biometría hemática, química sanguínea, estudios ginecológicos, hormonales y EGO.'},
- {id:'grupo-sanguineo',nombre:'Grupo sanguíneo y factor Rh',categoria:'Laboratorio',precio:100,duracion:10,horario:'Lunes a sábado · 7:00 am a 12:00 pm',medicoId:'',promo:true,descripcion:'Precio especial. No requiere ayuno.'},
+ {id:'us-obstetrico',nombre:'Ultrasonido obstétrico y estructural 2D · 3D · 4D',categoria:'Imagen',precio:0,duracion:40,horario:'Lunes, miércoles y viernes · con el ginecólogo, con previa cita',medicoId:'m-perez',promo:true,descripcion:'Desarrollo del bebé en detalle, detección temprana de anomalías. Estructural de 18 a 24 semanas. Porque cada imagen importa.'},
+ {id:'ultrasonidos',nombre:'Ultrasonido general y Doppler',categoria:'Imagen',precio:0,duracion:30,horario:'Sábados · 10:00 am a 2:00 pm · anticipo mínimo $100',medicoId:'m-mendez',descripcion:'Abdomen, renal y pélvico, tiroides, mama, testicular, endovaginal, tejidos blandos, Doppler carotídeo y de miembro pélvico.'},
+ {id:'pediatria',nombre:'Consulta de pediatría',categoria:'Especialidad',precio:600,duracion:30,horario:'Domingos · aprox. una vez al mes (fecha variable)',frecuencia:'Cada 20 a 30 días',proximaVisita:'2026-11-15',lleno:true,medicoId:'m-alaniz',descripcion:'La visita del 15 de noviembre ya está llena.'},
+ {id:'traumatologia',nombre:'Consulta de traumatología',categoria:'Especialidad',precio:850,duracion:40,horario:'Cada 15 días · jueves o viernes',frecuencia:'Quincenal',medicoId:'',descripcion:''},
+ {id:'nutricion',nombre:'Consulta de nutrición',categoria:'Especialidad',precio:350,duracion:45,horario:'Lunes a sábado · con previa cita',medicoId:'m-lorenzo',descripcion:''},
+ {id:'terapia-fisica',nombre:'Consulta de fisioterapia',categoria:'Rehabilitación',precio:450,duracion:50,horario:'Lunes a jueves y sábado · con previa cita (mañana o tarde)',medicoId:'m-casimiro',descripcion:'Esguinces, lesiones musculares y deportivas, masaje descontracturante, parálisis facial.'},
+ {id:'quirofisico',nombre:'Consulta de quiropráctico',categoria:'Rehabilitación',precio:600,duracion:45,horario:'Martes · 9:00 am a 2:00 pm',frecuencia:'Semanal',medicoId:'m-martinez',descripcion:'Esguinces, lesiones musculares, masajes, parálisis facial.'},
+ {id:'psicoterapia',nombre:'Consulta de psicología',categoria:'Salud mental',precio:350,duracion:60,horario:'Miércoles · 2:00 a 5:00 pm, citas cada hora',medicoId:'m-mondragon',descripcion:'Psicoterapia y tanatología.'},
+ {id:'auriculoterapia',nombre:'Auriculoterapia',categoria:'Salud mental',precio:0,duracion:30,horario:'Miércoles · 2:00 a 5:00 pm (la valora la psicóloga)',medicoId:'m-mondragon',descripcion:''},
+ {id:'dental',nombre:'Consulta dental',categoria:'Dental',precio:200,duracion:30,horario:'Lunes a viernes · 9:00 am a 1:00 pm y 4:00 a 7:00 pm · sábado 8:00 am a 2:00 pm',medicoId:'m-reina',descripcion:'Con la Dra. Gabriela Reyna Narváez, directora de la clínica.'},
+ {id:'laboratorio',nombre:'Análisis clínicos',categoria:'Laboratorio',precio:0,duracion:15,horario:'Todos los días · 7:00 am a 1:00 pm, sin cita',medicoId:'',descripcion:'Biometría hemática, química sanguínea, estudios ginecológicos, hormonales y EGO.'},
+ {id:'grupo-sanguineo',nombre:'Grupo sanguíneo y factor Rh',categoria:'Laboratorio',precio:100,duracion:10,horario:'Todos los días · 7:00 am a 1:00 pm',medicoId:'',promo:true,descripcion:'Precio especial. No requiere ayuno.'},
  {id:'farmacia',nombre:'Farmacia',categoria:'Farmacia',precio:0,duracion:5,horario:'Lunes a domingo · 7:00 am a 9:00 pm',medicoId:'',descripcion:'Genérico, patente, material de curación y cuidado personal.'},
 ];
 const DEMO_PRECIOS={'medicina-interna':900,'us-obstetrico':950,'ultrasonidos':750,'auriculoterapia':300,'laboratorio':380,'farmacia':260};
@@ -1246,6 +1246,45 @@ route();
 initDb();
 (function(){const sp=$('#splash');if(!sp)return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)},rm?0:1300)})();
 setInterval(()=>{['#clock','#clock2'].forEach(q=>{const c=$(q);if(c)c.textContent=clockText()})},20000);
+/* ================= Citas en línea (página web "Agenda tu cita") ================= */
+(function(){
+  const AG_URL='https://script.google.com/macros/s/AKfycbxNMUSQWBfLe5nWnqZNEqYiAiYkjMdOkgTa4kZ0LhsCHBEbSZ1Sc66DiLfgiBVwmQ0/exec';
+  const KEY_LS='smcm-agenda-key';
+  function agKey(){try{const m=location.hash.match(/agenda=([\w-]+)/);if(m){localStorage.setItem(KEY_LS,m[1]);history.replaceState(null,'',location.pathname+location.search)}return localStorage.getItem(KEY_LS)||''}catch(e){return ''}}
+  agKey();
+  let busy=false,warned=false;
+  async function syncWeb(){
+    const k=agKey();if(!k||busy||!/^https:\/\/script\.google\.com\//.test(AG_URL))return;
+    if(S.mode!=='live')return;
+    busy=true;
+    try{
+      const r=await fetch(AG_URL+'?action=list&key='+encodeURIComponent(k));const j=await r.json();
+      if(!j.ok){if(!warned){warned=true;toast('No se pudo leer la agenda en línea: revisa la clave.',true)}return}
+      let n=0;
+      for(const w of (j.citas||[])){
+        if(!w.folio||D().citas.some(c=>c.webId===w.folio))continue;
+        const pid=await ensurePac(w.paciente,{telefono:w.telefono,origen:'Página web'});
+        const svc=D().servicios.find(x=>x.id===w.servicioId);
+        let fecha=/^\d{4}-\d\d-\d\d$/.test(w.fecha)?w.fecha:'';
+        if(!fecha){const pv=svc&&svc.proximaVisita;fecha=(pv&&pv>=ymd(today()))?pv:ymd(today())}
+        const hora=/^\d\d:\d\d$/.test(w.hora)?w.hora:'';
+        const extra=[];
+        if(!hora&&w.hora&&w.hora!=='Por confirmar')extra.push('Turno: '+w.hora+' (confirmar hora)');
+        if(!/^\d{4}-\d\d-\d\d$/.test(w.fecha))extra.push('Fecha por confirmar: avisar la próxima visita');
+        if(w.edad)extra.push('Edad: '+w.edad);
+        if(w.notas)extra.push(w.notas);
+        extra.push('Agendó en la página web · Folio '+w.folio);
+        await save('citas',{pacienteId:pid,servicioId:svc?svc.id:'',fecha,hora,estado:'Agendada',origen:'Página web',notas:extra.join(' · '),webId:w.folio});
+        n++;
+      }
+      if(n)toast(n===1?'Llegó 1 cita nueva desde la página web':'Llegaron '+n+' citas nuevas desde la página web');
+    }catch(e){}finally{busy=false}
+  }
+  try{if(!ORIGENES.includes('Página web'))ORIGENES.push('Página web')}catch(e){}
+  setTimeout(syncWeb,5000);
+  setInterval(syncWeb,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncWeb()});
+})();
 </script>
 </body>
 </html>
