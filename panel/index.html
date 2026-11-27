@@ -2,7 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04121a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="San Miguel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>San Miguel Centro Médico · Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +75,37 @@ a{color:var(--accent)}
 .top h1{font-family:var(--font-serif);font-size:32px;font-weight:500;letter-spacing:0}
 .top .sub{color:var(--muted);font-size:13px}
 .top .sp{flex:1}
+.btn.install{border-color:rgba(242,200,121,.55);color:var(--gold);background:linear-gradient(135deg,rgba(242,200,121,.16),rgba(242,200,121,.04));box-shadow:0 0 0 0 rgba(242,200,121,.5);animation:instPulse 2.6s ease-out infinite}
+.btn.install svg{stroke:var(--gold)}
+.pub-today{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.pub-hr{font-family:var(--font-serif);font-size:30px;color:var(--gold)}
+.pub-cells{display:grid;gap:10px}
+.pub-cell{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent);color:var(--text);cursor:pointer;font:inherit;text-align:left;transition:transform .2s,background .2s}
+.pub-cell:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.pub-cell .pub-net{display:flex;align-items:center;gap:9px;flex:1}.pub-cell .pub-net svg{stroke:var(--nc)}
+.pub-cell .pub-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--c);padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent)}
+.pub-cell .pub-st svg{stroke:var(--c)}
+.pub-cell.publicada .pub-st{color:#04121a;background:var(--c)}.pub-cell.publicada .pub-st svg{stroke:#04121a;stroke-width:3}
+.pub-wk{width:100%;border-collapse:separate;border-spacing:4px;min-width:560px}
+.pub-wk th{font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;padding:4px}.pub-wk th b{font-size:15px;color:var(--text)}
+.pub-wk tbody th{color:var(--gold);text-align:left;width:52px}
+.pub-wk td{background:rgba(255,255,255,.03);border-radius:10px;padding:8px 4px}.pub-wk .on{background:rgba(64,212,230,.08)}.pub-wk th.on b{color:var(--accent)}
+.pub-dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.pub-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);display:grid;place-items:center;cursor:pointer;padding:0}
+.pub-dot.publicada{background:var(--c)}.pub-dot.publicada svg{stroke:#04121a;stroke-width:3}.pub-dot svg{stroke:var(--c)}
+.pub-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted);align-items:center}
+.pub-legend span{display:inline-flex;align-items:center;gap:6px}.pub-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pub-nets{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.pub-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--nc) 16%,transparent)}.pub-ico svg{stroke:var(--nc)}
+
+@keyframes instPulse{0%{box-shadow:0 0 0 0 rgba(242,200,121,.45)}70%{box-shadow:0 0 0 12px rgba(242,200,121,0)}100%{box-shadow:0 0 0 0 rgba(242,200,121,0)}}
+.inst-steps{display:grid;gap:12px;margin:16px 0 4px;padding:0;list-style:none;counter-reset:st}
+.inst-steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.inst-steps li:before{counter-increment:st;content:counter(st);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#04121a;background:var(--gold)}
+.inst-head{display:flex;gap:14px;align-items:center}
+.inst-head img{width:56px;height:56px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.inst-kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:600;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.btn.install{animation:none}}
 .content{flex:1;overflow-y:auto;padding:6px 30px 40px;scroll-behavior:smooth}
 .content::-webkit-scrollbar,.side::-webkit-scrollbar{width:10px}
 .content::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
@@ -294,6 +333,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .promo{border-color:rgba(242,200,121,.4)!important;background:linear-gradient(145deg,rgba(242,200,121,.14),rgba(242,200,121,.02) 60%)!important}
 .promo .pp{font-family:var(--font-serif);font-size:34px;color:#f6dfae;line-height:1.1;margin-top:6px}
 .sec-h{display:flex;align-items:baseline;gap:12px;margin:26px 0 14px}
+.sec-h .sp{flex:1}
 .sec-h h2{font-family:var(--font-serif);font-weight:500;font-size:22px}
 .sec-h span{color:var(--muted);font-size:12.5px}
 .sec-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
@@ -322,6 +362,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .w-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,240,210,.09) 50%,transparent 65%);background-size:250% 100%;animation:sheen 6s ease-in-out infinite}
 @keyframes sheen{0%,60%{background-position:150% 0}100%{background-position:-100% 0}}
 .w-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.w-bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 18px}
+.w-bar .eyebrow{opacity:.85}
 .w-crest{position:relative;width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff6e3,#e9c98d 45%,#a77a35);box-shadow:0 0 0 4px rgba(4,18,26,.85),0 0 0 5px rgba(242,200,121,.7),0 18px 50px -12px rgba(242,200,121,.7)}
 .w-crest b{font-family:var(--font-serif);font-size:38px;font-weight:500;color:#3a2a10}
 .w-crest img{position:absolute;right:-8px;bottom:-6px;width:42px;height:42px;border-radius:50%;background:#04121a;padding:5px;border:1px solid rgba(242,200,121,.6)}
@@ -413,6 +455,16 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
   .day .ev{display:none}
 }
 @media (max-width:520px){
+  .top{flex-wrap:nowrap;gap:10px}
+  .top>div:first-child{min-width:0;flex:1 1 auto}
+  .top>.sp{display:none}
+  .top .btn.install{display:none}
+  .top .eyebrow{font-size:9.5px;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .clock{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .dd .btn{padding-left:12px;padding-right:14px}
+  .top:has(.seg){flex-wrap:wrap}
+  .w-bar{margin:-4px 0 14px}
+  .w-bar .eyebrow{font-size:9.5px}
   .form{grid-template-columns:1fr}
   .kpis{grid-template-columns:1fr 1fr}
   .kpi .v{font-size:20px}
@@ -530,6 +582,10 @@ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
 trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
 ticket:'<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M13 6v12" stroke-dasharray="2 2"/>',
 check:'<path d="M5 12l4.5 4.5L19 7"/>',
+megaphone:'<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
+fb:'<path d="M14 8h2.5V4.5H14A4 4 0 0 0 10 8.5V11H7.5v3.5H10V21h3.5v-6.5H16l.5-3.5h-3V8.8c0-.5.2-.8.5-.8z"/>',
+ig:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/>',
+tt:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.6"/>',
 heart:'<path d="M12 20s-7-4.5-9-9.5C1.7 6.8 4.3 4 7.2 4c2 0 3.6 1.2 4.8 3 1.2-1.8 2.8-3 4.8-3 2.9 0 5.5 2.8 4.2 6.5-2 5-9 9.5-9 9.5z"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
@@ -736,6 +792,7 @@ gastos:{t:'Gastos',s:()=>'Egresos de la clínica · '+periodLabel(S.period),ic:'
 utilidades:{t:'Utilidades y reparto',s:()=>'Ingresos − gastos, y lo que corresponde a cada socio',ic:'pie'},
 equipo:{t:'Equipo médico',s:()=>'Especialistas, agenda y desempeño · '+periodLabel(S.period),ic:'doc'},
 servicios:{t:'Servicios',s:()=>'Catálogo, promociones y desempeño',ic:'steth'},
+publicaciones:{t:'Publicaciones',s:()=>'Redes sociales · todos los días a las '+pubHoras().join(' y '),ic:'megaphone'},
 ajustes:{t:'Ajustes',s:()=>'Clínica, socios, logo y datos',ic:'gear'},
 };
 
@@ -977,6 +1034,7 @@ function vBienvenida(){const d=D();const t0=today();const h=new Date().getHours(
   const RC=2*Math.PI*30;
   return `<div class="welcome">
   <section class="w-hero rv" style="--i:0">
+    ${installBtn(true)}
     <div class="w-top"><div class="w-crest"><b>${esc(ini)}</b><img src="${S.cfg.logo||LOGO_DEFAULT}" alt=""></div>
       <div style="flex:1;min-width:220px"><div class="w-greet">${saludo},</div><h1 class="w-name">${esc(name)}</h1>
       <div class="w-role"><span class="pill" style="--c:#f2c879">Dueña y Directora General</span><span>${esc(S.cfg.clinica)}</span></div></div></div>
@@ -1093,7 +1151,7 @@ function vAjustes(){const c=S.cfg;const p=Math.round(pct1()*100);
       <div style="display:flex;gap:10px;flex-wrap:wrap">${S.mode==='demo'?`<button class="btn pri" data-act="golive">Empezar con mis datos</button>`:`<button class="btn" data-act="godemo">Ver datos de ejemplo</button>`}<button class="btn" data-act="copyjson">${ic('copy')}Copiar respaldo (JSON)</button>${isLocal()?`<button class="btn" data-act="importjson">${ic('upload')}Importar respaldo</button>`:''}</div></div>
   </div></div>`}
 
-const RENDER={bienvenida:vBienvenida,equipo:vEquipo,resumen:vResumen,whatsapp:vWhatsapp,agenda:vAgenda,pacientes:vPacientes,ventas:vVentas,gastos:vGastos,utilidades:vUtilidades,servicios:vServicios,ajustes:vAjustes};
+const RENDER={bienvenida:vBienvenida,equipo:vEquipo,resumen:vResumen,whatsapp:vWhatsapp,agenda:vAgenda,pacientes:vPacientes,ventas:vVentas,gastos:vGastos,utilidades:vUtilidades,servicios:vServicios,publicaciones:vPublicaciones,ajustes:vAjustes};
 
 /* ================= Render ================= */
 function renderSide(){const d=D();const t=today();const a=new Date(t.getFullYear(),t.getMonth(),1),b=new Date(t.getFullYear(),t.getMonth()+1,0);const F=fin({a,b});const sp=split(F.ut);const p=pct1();
@@ -1102,11 +1160,11 @@ function renderSide(){const d=D();const t=today();const a=new Date(t.getFullYear
   $('#side').innerHTML=`<div class="brand"><div class="logo"><img src="${S.cfg.logo||LOGO_DEFAULT}" alt="Logo de ${esc(S.cfg.clinica)}"></div><div><b>${esc(S.cfg.clinica)}</b><small>Chapa de Mota</small></div></div>
   <nav class="nav"><div class="lbl">General</div>${item('bienvenida','Inicio')}${item('resumen','Resumen')}${item('whatsapp','WhatsApp',waHoy?`<span class="badge">${waHoy.conversaciones}</span>`:'')}${item('agenda','Agenda',citasHoy?`<span class="badge" style="background:rgba(56,189,248,.15);color:#7dd3fc">${citasHoy} hoy</span>`:'')}${item('pacientes','Pacientes')}
   <div class="lbl">Finanzas</div>${item('ventas','Ventas')}${item('gastos','Gastos')}${item('utilidades','Utilidades')}
-  <div class="lbl">Clínica</div>${item('equipo','Equipo médico')}${item('servicios','Servicios')}${item('ajustes','Ajustes')}</nav>
+  <div class="lbl">Clínica</div>${item('equipo','Equipo médico')}${item('servicios','Servicios')}${item('publicaciones','Publicaciones',pubBadge())}${item('ajustes','Ajustes')}</nav>
   <div class="split-mini"><div class="t">Reparto · ${MESL[t.getMonth()]}</div><div class="bar"><div style="width:${p*100}%;background:#40d4e6"></div><div style="flex:1;background:#f2c879"></div></div>
   <div class="row"><span>${esc(S.cfg.socioNombre)} ${Math.round(p*100)}%</span><b class="num">${money(sp.socio)}</b></div><div class="row"><span>${esc(S.cfg.miNombre)} ${Math.round((1-p)*100)}%</span><b class="num">${money(sp.yo)}</b></div></div>`}
-function renderTop(){const v=VIEWS[S.view];const showP=!['agenda','ajustes','bienvenida'].includes(S.view);
-  $('#top').innerHTML=`${S.view==='bienvenida'?`<div><div class="eyebrow">${esc(S.cfg.clinica)}</div><div class="clock" id="clock2">${esc(clockText())}</div></div>`:`<div><h1>${v.t}</h1><div class="sub">${esc(v.s())}</div></div>`}<span class="sp"></span>${showP?periodSeg():''}
+function renderTop(){const v=VIEWS[S.view];const showP=!['agenda','ajustes','bienvenida','publicaciones'].includes(S.view);
+  $('#top').innerHTML=`${S.view==='bienvenida'?`<div><div class="eyebrow">${esc(S.cfg.clinica)}</div><div class="clock" id="clock2">${esc(clockText())}</div></div>`:`<div><h1>${v.t}</h1><div class="sub">${esc(v.s())}</div></div>`}<span class="sp"></span>${showP?periodSeg():''}${installBtn()}
   <div class="dd" id="dd"><button class="btn pri" data-act="dd" aria-haspopup="true">${ic('plus')}Registrar</button><div class="dd-menu glass">
   <button data-act="new-venta">${ic('cash')}Venta</button><button data-act="new-gasto">${ic('receipt')}Gasto</button><button data-act="new-cita">${ic('cal')}Cita</button><button data-act="new-pac">${ic('users')}Paciente</button><button data-act="new-wa">${ic('wa')}WhatsApp del día</button><button data-act="new-svc">${ic('steth')}Servicio</button></div></div>`}
 function banner(){if(S.dbState==='none')return `<div class="banner err"><span class="dot"></span><span>No hay conexión con el almacenamiento en esta vista. Puedes explorar con datos de ejemplo, pero los cambios no se guardarán.</span></div>`;
@@ -1165,6 +1223,78 @@ async function initDb(){let d=null;try{d=await window.claude?.use?.('db')}catch(
     const has=OPS.some(c=>LIVE[c].length)||S.cfg.iniciado;if(has&&!S.pickedDemo){S.mode='live';ensureCatalog()}}scheduleRender()};
   COLS.forEach(col=>{db.collection(P(col)).onSnapshot(snap=>{LIVE[col]=snap.docs.map(x=>({...x.data(),id:x.id}));done(col,snap.metadata.fromCache)},err=>{pending.delete(col);if(err.code!=='revoked'){S.dbState=pending.size?S.dbState:'ready'}scheduleRender()})});
   db.doc(P('config')+'/general').onSnapshot(snap=>{if(snap.exists)S.cfg={...DEFAULT_CFG,...snap.data()};done('config',snap.metadata.fromCache)},()=>{pending.delete('config');scheduleRender()})}
+
+/* ================= Publicaciones en redes ================= */
+const PUB_NETS=[
+ {k:'fb',n:'Facebook',c:'#4f8cff',how:'Se programa en Meta Business Suite y sale sola'},
+ {k:'ig',n:'Instagram',c:'#e879b9',how:'Se programa en Meta Business Suite y sale sola'},
+ {k:'wa',n:'WhatsApp · Estado',c:'#34d399',how:'Se sube a mano desde el celular (WhatsApp no deja programarlo)'},
+ {k:'tt',n:'TikTok',c:'#94a3b8',how:'Aún no hay cuenta. Actívala cuando exista'}];
+const PUB_ST={pendiente:{l:'Pendiente',c:'#94a3b8'},programada:{l:'Programada',c:'#38bdf8'},publicada:{l:'Publicada',c:'#34d399'},atrasada:{l:'No salió',c:'#f87171'}};
+const pubHoras=()=>(S.cfg.pubHoras&&S.cfg.pubHoras.length?S.cfg.pubHoras:['09:00','16:00']);
+const pubRedesCfg=()=>({fb:true,ig:true,wa:true,tt:false,...(S.cfg.pubRedes||{})});
+const pubNets=()=>PUB_NETS.filter(n=>pubRedesCfg()[n.k]);
+const pubMap=()=>S.cfg.pubs||{};
+const pubDesde=()=>S.cfg.pubDesde||'2026-11-26';
+function pubState(day,h,n){const v=pubMap()[`${day}|${h}|${n}`]||'pendiente';if(v!=='publicada'&&day>=pubDesde()){const [hh,mm]=h.split(':').map(Number);const t=parse(day);t.setHours(hh,mm+30);if(new Date()>t)return 'atrasada'}return v}
+function pubSave(map){S.cfg={...S.cfg,pubs:map};render();if(db){db.doc(P('config')+'/general').set({...S.cfg}).catch(dbErr)}else if(isLocal()){persistLocal()}}
+function pubCycle(k){const m={...pubMap()};const cur=m[k]||'pendiente';const nx=cur==='pendiente'?'programada':cur==='programada'?'publicada':'pendiente';if(nx==='pendiente')delete m[k];else m[k]=nx;pubSave(m);if(nx==='publicada')toast('Palomeada como publicada')}
+function pubDay(day,h){const m={...pubMap()};const all=pubNets().every(n=>m[`${day}|${h}|${n.k}`]==='publicada');pubNets().forEach(n=>{const k=`${day}|${h}|${n.k}`;if(all)delete m[k];else m[k]='publicada'});pubSave(m);if(!all)toast('Todo el turno quedó palomeado')}
+function pubBadge(){const nets=pubNets();let late=0;pubHoras().forEach(h=>nets.forEach(n=>{if(pubState(TODAY,h,n.k)==='atrasada')late++}));return late?`<span class="badge" style="background:rgba(248,113,113,.16);color:#fca5a5">${late}</span>`:''}
+function vPublicaciones(){const nets=pubNets(),hrs=pubHoras();const t0=today();
+  const cell=(day,h,n,big)=>{const st=pubState(day,h,n.k);const S2=PUB_ST[st];const k=`${day}|${h}|${n.k}`;
+    return big?`<button class="pub-cell ${st}" style="--c:${S2.c};--nc:${n.c}" data-act="pub" data-k="${k}" title="Toca para cambiar: pendiente → programada → publicada">
+      <span class="pub-net">${ic(n.k,'style="width:18px;height:18px"')}<b>${esc(n.n)}</b></span>
+      <span class="pub-st">${st==='publicada'?ic('check','style="width:16px;height:16px"'):st==='programada'?ic('clock','style="width:15px;height:15px"'):st==='atrasada'?'! ':''}${S2.l}</span></button>`
+    :`<button class="pub-dot ${st}" style="--c:${S2.c}" data-act="pub" data-k="${k}" title="${esc(n.n)} · ${h} · ${S2.l}">${st==='publicada'?ic('check','style="width:12px;height:12px"'):st==='programada'?ic('clock','style="width:11px;height:11px"'):''}</button>`};
+  // cumplimiento últimos 7 días (hasta ahora)
+  let exp=0,ok=0;for(let i=0;i<7;i++){const dd=ymd(addDays(t0,-i));if(dd<pubDesde())continue;hrs.forEach(h=>nets.forEach(n=>{const st=pubState(dd,h,n.k);const [hh,mm]=h.split(':').map(Number);const tt=parse(dd);tt.setHours(hh,mm);if(new Date()>=tt){exp++;if(st==='publicada')ok++}}))}
+  let racha=0;for(let i=0;i<120;i++){const dd=ymd(addDays(t0,-i));const allOk=hrs.every(h=>nets.every(n=>pubMap()[`${dd}|${h}|${n.k}`]==='publicada'));if(allOk)racha++;else if(i>0)break}
+  const prog=Object.entries(pubMap()).filter(([k,v])=>v==='programada'&&k.split('|')[0]>=TODAY).length;
+  const hoyOk=hrs.reduce((a,h)=>a+nets.filter(n=>pubState(TODAY,h,n.k)==='publicada').length,0),hoyTot=hrs.length*nets.length;
+  const wk0=addDays(t0,-((t0.getDay()+6)%7)+7*(S.pubWk||0));const days=[...Array(7)].map((_,i)=>ymd(addDays(wk0,i)));
+  return `<div class="grid kpis">
+    <div class="glass card kpi rv" style="--i:0"><small class="muted">Hoy</small><b class="num" style="font-size:30px">${hoyOk}/${hoyTot}</b><span class="muted" style="font-size:12px">publicaciones palomeadas</span></div>
+    <div class="glass card kpi rv" style="--i:1"><small class="muted">Cumplimiento 7 días</small><b class="num" style="font-size:30px;color:${exp&&ok/exp>=.8?'#34d399':exp&&ok/exp>=.5?'var(--gold)':'#f87171'}">${exp?Math.round(ok/exp*100):0}%</b><span class="muted" style="font-size:12px">${ok} de ${exp} que ya debieron salir</span></div>
+    <div class="glass card kpi rv" style="--i:2"><small class="muted">Racha</small><b class="num" style="font-size:30px">${racha} ${racha===1?'día':'días'}</b><span class="muted" style="font-size:12px">con todo publicado</span></div>
+    <div class="glass card kpi rv" style="--i:3"><small class="muted">Ya programadas</small><b class="num" style="font-size:30px">${prog}</b><span class="muted" style="font-size:12px">esperando su hora</span></div></div>
+  <div class="sec-h"><h2>Hoy · ${DOWL[t0.getDay()]} ${t0.getDate()} de ${MESL[t0.getMonth()]}</h2><span>Toca cada red para cambiar su estado</span></div>
+  <div class="pub-today">${hrs.map((h,i)=>`<div class="glass card rv" style="--i:${i}"><div class="card-h"><div class="pub-hr num">${h}</div><span class="sp"></span><button class="btn sm" data-act="pubday" data-day="${TODAY}" data-h="${h}">${ic('check')}Palomear todo</button></div><div class="pub-cells">${nets.map(n=>cell(TODAY,h,n,true)).join('')}</div></div>`).join('')}</div>
+  <div class="sec-h"><h2>Semana</h2><span class="sp"></span><button class="btn sm ghost" data-act="pubwk" data-d="-1" aria-label="Semana anterior">‹</button><span class="tag">${fdateS(days[0])} – ${fdateS(days[6])}</span><button class="btn sm ghost" data-act="pubwk" data-d="1" aria-label="Semana siguiente">›</button></div>
+  <div class="glass card rv" style="--i:2;overflow-x:auto"><table class="pub-wk"><thead><tr><th></th>${days.map(d=>{const x=parse(d);return `<th class="${d===TODAY?'on':''}">${DOW[x.getDay()]}<br><b>${x.getDate()}</b></th>`}).join('')}</tr></thead>
+  <tbody>${hrs.map(h=>`<tr><th class="num">${h}</th>${days.map(d=>`<td class="${d===TODAY?'on':''}"><div class="pub-dots">${nets.map(n=>cell(d,h,n,false)).join('')}</div></td>`).join('')}</tr>`).join('')}</tbody></table>
+  <div class="pub-legend">${nets.map(n=>`<span>${ic(n.k,'style="width:14px;height:14px"')}${esc(n.n)}</span>`).join('')}<span class="sp"></span>${Object.values(PUB_ST).map(x=>`<span><i style="background:${x.c}"></i>${x.l}</span>`).join('')}</div></div>
+  <div class="sec-h"><h2>Redes</h2><span>Cómo sale cada una</span></div>
+  <div class="pub-nets">${PUB_NETS.map((n,i)=>{const on=pubRedesCfg()[n.k];return `<div class="glass card rv" style="--i:${i};--nc:${n.c};opacity:${on?1:.6}"><div style="display:flex;align-items:center;gap:10px"><span class="pub-ico">${ic(n.k)}</span><b>${esc(n.n)}</b><span class="sp" style="flex:1"></span><button class="btn sm ${on?'':'ghost'}" data-act="pubnet" data-n="${n.k}">${on?'Activa':'Activar'}</button></div><p class="muted" style="font-size:12.5px;margin:10px 0 0">${esc(n.how)}</p></div>`}).join('')}</div>
+  <div class="banner" style="margin-top:18px"><span class="dot"></span><span>La app <b>no publica sola</b>: Facebook e Instagram salen solos porque se dejan <b>programados en Meta Business Suite</b>. Aquí llevas el control y palomeas lo que salió. Si a la media hora de su horario algo no se palomeó, se marca en rojo como <b>“No salió”</b>.</span></div>`}
+
+/* ================= Instalar como app (PWA) ================= */
+let INSTALL_EVT=null;
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canPWA=()=>/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator;
+function installBtn(hero){if(isStandalone()||!canPWA())return '';
+  if(hero)return `<div class="w-bar"><span class="eyebrow">Panel de dirección</span><button class="btn install sm" data-act="install" title="Instalar en este dispositivo">${ic('upload')}Instalar app</button></div>`;
+  return S.view==='bienvenida'?'':`<button class="btn install" data-act="install" title="Instalar en este dispositivo">${ic('upload')}Instalar</button>`}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL_EVT=e});
+window.addEventListener('appinstalled',()=>{INSTALL_EVT=null;toast('App instalada. Ya la encuentras en tu pantalla de inicio.');try{renderTop()}catch(e){}});
+async function doInstall(){
+  if(INSTALL_EVT){const ev=INSTALL_EVT;INSTALL_EVT=null;ev.prompt();try{const r=await ev.userChoice;if(r&&r.outcome==='accepted')toast('Instalando…')}catch(e){}return}
+  const ios=isIOS();const icon='apple-touch-icon.png';
+  const steps=ios
+    ?`<li><span>Abre este link en <b>Safari</b> (si estás en otro navegador, cópialo y pégalo en Safari).</span></li>
+      <li><span>Toca el botón <span class="inst-kbd">Compartir ⬆︎</span> en la barra de abajo.</span></li>
+      <li><span>Baja y elige <span class="inst-kbd">Agregar a inicio</span>.</span></li>
+      <li><span>Toca <span class="inst-kbd">Agregar</span>. Listo: el ícono de San Miguel queda en tu pantalla.</span></li>`
+    :`<li><span>Abre este link en <b>Google Chrome</b>.</span></li>
+      <li><span>Toca el menú <span class="inst-kbd">⋮</span> arriba a la derecha.</span></li>
+      <li><span>Elige <span class="inst-kbd">Instalar app</span> o <span class="inst-kbd">Agregar a la pantalla principal</span>.</span></li>
+      <li><span>Confirma con <span class="inst-kbd">Instalar</span>. El ícono de San Miguel queda en tu pantalla.</span></li>`;
+  modal(`<div class="inst-head"><img src="${icon}" alt=""><div><div class="eyebrow">Instalar en tu celular</div><h2 style="font-family:var(--font-serif);font-weight:500;font-size:24px;margin-top:2px">San Miguel · Panel</h2></div></div>
+  <p class="muted" style="margin-top:12px">Se abre como una app, a pantalla completa y sin barra del navegador.</p>
+  <ol class="inst-steps">${steps}</ol>
+  <div class="form-f" style="margin-top:18px"><button class="btn pri" data-act="mclose">Entendido</button></div>`)}
+if(canPWA()){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 /* ================= Modales y formularios ================= */
 function closeModal(){$('#modal-root').innerHTML=''}
@@ -1267,6 +1397,11 @@ document.addEventListener('click',async e=>{const pb=e.target.closest('[data-per
     case 'paid':{const p={...(S.cfg.pagados||{})};p[el.dataset.k]=!p[el.dataset.k];saveCfg({pagados:p});break}
     case 'nologo':saveCfg({logo:''});break;
     case 'golive':goLive();break;
+    case 'install':doInstall();break;
+    case 'pub':pubCycle(el.dataset.k);break;
+    case 'pubday':pubDay(el.dataset.day,el.dataset.h);break;
+    case 'pubwk':S.pubWk=(S.pubWk||0)+(+el.dataset.d);render();break;
+    case 'pubnet':{const r={...pubRedesCfg()};r[el.dataset.n]=!r[el.dataset.n];saveCfg({pubRedes:r});break}
     case 'godemo':S.mode='demo';S.pickedDemo=true;lastView=null;render();break;
     case 'importjson':modal(`<div class="modal-h"><div><h2>Importar respaldo</h2><p>Pega el respaldo copiado desde otro equipo. Reemplaza los datos de este navegador.</p></div><span class="sp"></span><button class="btn icon ghost" data-act="mclose" aria-label="Cerrar">${ic('x')}</button></div><div class="form"><label class="fld span2"><span>Respaldo (JSON)</span><textarea id="impjson" style="min-height:160px"></textarea></label><div class="form-f"><button class="btn ghost" data-act="mclose">Cancelar</button><button class="btn pri" id="imp-ok">${ic('check')}Importar</button></div></div>`);$('#imp-ok').onclick=()=>{try{const j=JSON.parse($('#impjson').value);COLS.forEach(c=>{LIVE[c]=Array.isArray(j[c])?j[c]:[]});if(j.config)S.cfg={...DEFAULT_CFG,...j.config,iniciado:true};else S.cfg.iniciado=true;S.mode='live';closeModal();if(persistLocal())toast('Respaldo importado');lastView=null;render()}catch(err){toast('El texto no es un respaldo válido.',true)}};break;
     case 'copyjson':try{await navigator.clipboard.writeText(JSON.stringify({config:S.cfg,...D()},null,1));toast('Respaldo copiado al portapapeles')}catch(err){toast('El navegador no permitió copiar.',true)}break;
