@@ -136,6 +136,11 @@ footer a{color:var(--navy)}
     <div class="folio" id="doneFolio"></div>
     <div class="summary" id="doneSummary" style="text-align:left"></div>
     <a class="btn wa" id="waBtn" target="_blank" rel="noopener">Avisar a la clínica por WhatsApp</a>
+    <div id="calBox" hidden style="margin:4px 0 2px">
+      <a class="btn line" id="calG" target="_blank" rel="noopener">📅 Guardar en Google Calendar</a>
+      <a class="btn line" id="calI" download="cita-san-miguel.ics">📅 Guardar en iPhone u otro calendario</a>
+      <p style="font-size:13px;color:var(--muted);margin:2px 0 8px">Así no se te olvida: tu celular te avisará antes de la cita.</p>
+    </div>
     <a class="btn line" href="https://maps.google.com/?q=19.814194,-99.5250771" target="_blank" rel="noopener">📍 Cómo llegar</a>
     <button class="btn line" id="againBtn" type="button">Agendar otra cita</button>
   </section>
@@ -418,7 +423,43 @@ footer a{color:var(--navy)}
           : 'Te esperamos con gusto. Si necesitas cambiarla, escríbenos por WhatsApp.';
       }
     }
+    try { calLinks(data, folio, offline); } catch (e) { $('calBox').hidden = true; }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Guardar la cita en el calendario del paciente (gratis): recordatorio un día antes y el mismo día.
+  function calLinks(data, folio, offline) {
+    var box = $('calBox');
+    box.hidden = true;
+    if (offline || !state.date || !/^\d{4}-\d{2}-\d{2}$/.test(state.date)) return;
+    var d = state.date.replace(/-/g, ''), hasT = /^\d{2}:\d{2}$/.test(state.time || '');
+    var title = 'Cita: ' + state.svc.name + ' · San Miguel Centro Médico';
+    var place = 'San Miguel Centro Médico, atrás de la iglesia, a un lado del Centro de Salud, Chapa de Mota, Edo. Méx.';
+    var det = 'Paciente: ' + data.nombre + (folio ? '\nFolio: ' + folio : '') + '\nDudas o cambios por WhatsApp: 712 434 2542\nhttps://wa.me/' + WA;
+    var start, end, dt;
+    if (hasT) {
+      var hm = state.time.split(':').map(Number), e2 = hm[0] * 60 + hm[1] + 30;
+      start = d + 'T' + state.time.replace(':', '') + '00';
+      end = d + 'T' + String(Math.floor(e2 / 60)).padStart(2, '0') + String(e2 % 60).padStart(2, '0') + '00';
+      dt = start + '/' + end;
+    } else {
+      var nx = new Date(state.date + 'T12:00:00'); nx.setDate(nx.getDate() + 1);
+      var d2 = nx.getFullYear() + String(nx.getMonth() + 1).padStart(2, '0') + String(nx.getDate()).padStart(2, '0');
+      dt = d + '/' + d2; start = d; end = d2;
+    }
+    $('calG').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) +
+      '&dates=' + dt + '&ctz=America/Mexico_City&location=' + encodeURIComponent(place) + '&details=' + encodeURIComponent(det);
+    var icsEsc = function (t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//San Miguel Centro Medico//Citas//ES', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:' + (folio || Date.now()) + '@sanmiguelcentromedico', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      hasT ? 'DTSTART;TZID=America/Mexico_City:' + start : 'DTSTART;VALUE=DATE:' + start,
+      hasT ? 'DTEND;TZID=America/Mexico_City:' + end : 'DTEND;VALUE=DATE:' + end,
+      'SUMMARY:' + icsEsc(title), 'LOCATION:' + icsEsc(place), 'DESCRIPTION:' + icsEsc(det),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('Mañana tiene su cita en San Miguel Centro Médico'), 'TRIGGER:-P1D', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc('Hoy es su cita en San Miguel Centro Médico'), hasT ? 'TRIGGER:-PT2H' : 'TRIGGER:PT8H', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'];
+    $('calI').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(L.join('\r\n'));
+    box.hidden = false;
   }
 
   $('againBtn').addEventListener('click', function () {
