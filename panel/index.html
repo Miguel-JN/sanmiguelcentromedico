@@ -1152,40 +1152,44 @@ function fRed(r={}){form({title:r.id?'Editar registro':'Registrar seguidores',su
   onSubmit:async x=>{if(r.id&&r.id!==x.fecha)await remove('redes',r.id);await save('redes',{id:x.fecha,fecha:x.fecha,facebook:+x.facebook||0,instagram:+x.instagram||0,notas:x.notas})}})}
 
 /* ================= Contenido para publicaciones ================= */
-const CONT_EST=['Nuevo','En preparación','Publicado','Descartado'];
+const CONT_EST=['Nuevo','Texto listo','En preparación','Publicado','Descartado'];
 function vContenido(){const cs=[...(D().contenido||[])].sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
-  const col={Nuevo:'#f2c879','En preparación':'#38bdf8',Publicado:'#34d399',Descartado:'#94a3b8'};
-  return `<div class="glass card rv" style="--i:0">${cardH('Subir fotos, videos o información','Claude toma lo que suba aquí y arma las publicaciones y anuncios')}
+  const col={Nuevo:'#f2c879','Texto listo':'#a78bfa','En preparación':'#38bdf8',Publicado:'#34d399',Descartado:'#94a3b8'};
+  return `<div class="glass card rv" style="--i:0">${cardH('¿Qué quiere publicar?','Escríbalo como salga: Claude lo redacta bonito, con buena ortografía y calidez')}
     <form id="upform" class="form" style="grid-template-columns:1fr 1fr">
-      <label class="fld span2"><span>Fotos o videos (puede elegir varios)</span><input id="up_f" type="file" accept="image/*,video/*" multiple></label>
+      <label class="fld span2"><span>Fotos o videos (opcional, puede elegir varios)</span><input id="up_f" type="file" accept="image/*,video/*" multiple></label>
       <label class="fld"><span>Tema o servicio</span><input id="up_t" placeholder="Ej. Ginecología, promoción de laboratorio" list="dl-svc"></label>
       <label class="fld"><span>Quién sube</span><input id="up_a" placeholder="Su nombre"></label>
-      <label class="fld span2"><span>Información para la publicación</span><textarea id="up_n" placeholder="Precios, fechas, qué incluye, a quién va dirigido, lo que quiera destacar…"></textarea></label>
+      <label class="fld span2"><span>Información (no se preocupe por la ortografía)</span><textarea id="up_n" placeholder="Ej. el traumatologo viene el jueves 10 de dic de 10 a 2, consulta 850, apartar por whats"></textarea></label>
       <datalist id="dl-svc">${D().servicios.map(s=>`<option value="${esc(s.nombre)}">`).join('')}</datalist>
-      <div class="form-f span2"><span class="muted" id="up_msg" style="font-size:12px;margin-right:auto">Videos de hasta 35 MB por archivo (unos 40 segundos). Si es más largo, súbalo en partes.</span><button class="btn pri" type="submit" id="up_b">${ic('upload')}Subir</button></div>
+      <div class="form-f span2"><span class="muted" id="up_msg" style="font-size:12px;margin-right:auto">Videos de hasta 35 MB por archivo (unos 40 segundos). Si es más largo, súbalo en partes.</span><button class="btn pri" type="submit" id="up_b">${ic('upload')}Enviar a Claude</button></div>
     </form></div>
   <div class="sec-h" style="margin-top:22px"><h2>Material recibido</h2><span>${cs.length} archivo${cs.length===1?'':'s'}</span></div>
   ${cs.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">${cs.map(x=>`<div class="glass card" style="padding:14px">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="pill" style="--c:${col[x.estado]||'#94a3b8'}">${esc(x.estado)}</span><span class="muted" style="font-size:12px">${esc(x.tipo)} · ${fdateS(x.fecha)} ${esc(x.hora||'')}</span></div>
     <b style="display:block;margin-bottom:4px">${esc(x.tema||x.nombre)}</b>
-    ${x.nota?`<div class="muted" style="font-size:13px;white-space:pre-wrap;margin-bottom:8px">${esc(x.nota)}</div>`:''}
-    <div class="muted" style="font-size:12px;margin-bottom:10px">${x.autor?'Subió: '+esc(x.autor)+' · ':''}<a href="${esc(x.url)}" target="_blank" rel="noopener">Ver archivo</a></div>
+    ${x.texto?`<div style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);border-radius:12px;padding:10px 12px;margin:6px 0 10px">${x.titulo?`<div style="font-weight:700;margin-bottom:6px">${esc(x.titulo)}</div>`:''}<div style="font-size:13px;white-space:pre-wrap;line-height:1.5">${esc(x.texto)}</div>${x.hashtags?`<div class="muted" style="font-size:12px;margin-top:6px">${esc(x.hashtags)}</div>`:''}
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-act="cont-copy" data-id="${x.id}">${ic('copy')}Copiar texto</button><button class="btn sm ghost" data-act="cont-pulir" data-id="${x.id}">Redactar otra versión</button></div></div>`
+      :`${x.nota?`<div class="muted" style="font-size:13px;white-space:pre-wrap;margin-bottom:8px">Nota: ${esc(x.nota)}</div>`:''}<button class="btn sm" style="margin-bottom:10px" data-act="cont-pulir" data-id="${x.id}">✨ Redactar con Claude</button>`}
+    <div class="muted" style="font-size:12px;margin-bottom:10px">${x.autor?'Subió: '+esc(x.autor)+' · ':''}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Ver archivo</a>`:'Solo texto'}</div>
     <select class="input" data-cont="${x.id}" aria-label="Estado">${CONT_EST.map(e=>`<option ${e===x.estado?'selected':''}>${e}</option>`).join('')}</select>
     </div>`).join('')}</div>`:'<div class="glass card empty"><b>Aún no hay material</b>Suba fotos de consultorios, médicos, equipos, promociones o videos cortos.</div>'}`}
 async function doUpload(e){e.preventDefault();const files=[...($('#up_f').files||[])];const msg=$('#up_msg'),b=$('#up_b');
-  if(!files.length){toast('Elija al menos una foto o video.',true);return}
   let key='';try{key=localStorage.getItem('smcm-agenda-key')||''}catch(_){}
   if(!key){toast('Este equipo no está activado para guardar.',true);return}
   const tema=$('#up_t').value.trim(),nota=$('#up_n').value.trim(),autor=$('#up_a').value.trim();
+  if(!files.length&&!nota&&!tema){toast('Escriba qué quiere publicar o elija una foto.',true);return}
   b.disabled=true;let ok=0;
+  if(!files.length){msg.textContent='Claude está redactando…';
+    try{const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'idea',key,tema,nota,autor})});const j=await r.json();if(j.ok){ok++;LIVE.contenido.push({id:j.id,...j.o})}}catch(err){toast('No se pudo enviar. Revise su conexión.',true)}}
   for(const [i,f] of files.entries()){
     if(f.size>35*1024*1024){toast(`"${f.name}" pesa más de 35 MB: súbalo en partes.`,true);continue}
     msg.textContent=`Subiendo ${i+1} de ${files.length}: ${f.name}…`;
     try{const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
       const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'upload',key,name:f.name,mime:f.type,data,tema,nota,autor})});const j=await r.json();
-      if(j.ok){ok++;LIVE.contenido.push({id:j.id,fecha:TODAY,hora:new Date().toTimeString().slice(0,5),nombre:f.name,tipo:/^video/.test(f.type)?'Video':'Foto',url:j.url,nota,autor,tema,estado:'Nuevo'})}else toast('No se pudo subir '+f.name,true)}
+      if(j.ok){ok++;if(j.o){LIVE.contenido.push({id:j.id,...j.o});continue}LIVE.contenido.push({id:j.id,fecha:TODAY,hora:new Date().toTimeString().slice(0,5),nombre:f.name,tipo:/^video/.test(f.type)?'Video':'Foto',url:j.url,nota,autor,tema,estado:'Nuevo'})}else toast('No se pudo subir '+f.name,true)}
     catch(err){toast('No se pudo subir '+f.name+'. Revise su conexión.',true)}}
-  b.disabled=false;if(ok){toast(ok===1?'Listo: se subió 1 archivo':'Listo: se subieron '+ok+' archivos');render()}else msg.textContent='No se subió ningún archivo.'}
+  b.disabled=false;if(ok){toast(files.length?(ok===1?'Listo: se subió 1 archivo':'Listo: se subieron '+ok+' archivos'):'Listo: Claude recibió su idea');$('#up_n').value='';$('#up_t').value='';render()}else msg.textContent='No se subió ningún archivo.'}
 const AG_URL_UP='https://script.google.com/macros/s/AKfycbwI2vy7N_wwHTRxeho9m2YNPtQ0vBs2t7xzvWTqUVUJ2xNnWzhQzrxYA4UxGFoWvbdx/exec';
 
 const RENDER={recordatorios:vRecordatorios,redes:vRedes,contenido:vContenido,bienvenida:vBienvenida,equipo:vEquipo,resumen:vResumen,whatsapp:vWhatsapp,agenda:vAgenda,pacientes:vPacientes,ventas:vVentas,gastos:vGastos,utilidades:vUtilidades,servicios:vServicios,ajustes:vAjustes};
@@ -1360,6 +1364,9 @@ document.addEventListener('click',async e=>{const pb=e.target.closest('[data-per
     case 'rec-undo':{const c=byId('citas',id);if(c){const k=el.dataset.k;const o={...c};delete o[k==='dia'?'recDia':'recHoy'];save('citas',o)}break}
     case 'rec-conf':{const c=byId('citas',id);if(c)save('citas',{...c,estado:'Confirmada'});break}
     case 'new-red':fRed();break;case 'edit-red':fRed(byId('redes',id));break;
+    case 'cont-copy':{const x=byId('contenido',id);if(x){const t=(x.texto||'')+(x.hashtags?'\n\n'+x.hashtags:'');navigator.clipboard.writeText(t).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar',true))}break}
+    case 'cont-pulir':{let key='';try{key=localStorage.getItem('smcm-agenda-key')||''}catch(_){}el.disabled=true;el.textContent='Redactando…';
+      fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'pulir',key,id})}).then(r=>r.json()).then(j=>{if(j.ok){const a=D().contenido;const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]={id,...j.o};toast('Texto listo');render()}else{toast(j.error==='sin-clave'?'La redacción automática se activa en cuanto conectemos los créditos de Claude. Mientras, Claude la redacta desde el chat.':'No se pudo redactar. Intente otra vez.',true);render()}}).catch(()=>{toast('Revise su conexión.',true);render()});break}
     case 'cont-estado':{const x=byId('contenido',id);if(x)save('contenido',{...x,estado:el.dataset.v});break}
     case 'selday':S.selDay=el.dataset.day;render();break;
     case 'mprev':S.agenda=new Date(S.agenda.getFullYear(),S.agenda.getMonth()-1,1);render();break;
