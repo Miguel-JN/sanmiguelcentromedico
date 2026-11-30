@@ -1,17 +1,15 @@
 {
   "name": "San Miguel Centro Médico · Panel",
   "short_name": "San Miguel",
-  "description": "Panel de dirección de San Miguel Centro Médico",
-  "lang": "es-MX",
+  "description": "Agenda, conversaciones, pacientes y resultados de San Miguel Centro Médico.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#04121a",
   "theme_color": "#04121a",
+  "lang": "es-MX",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
