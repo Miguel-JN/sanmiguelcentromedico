@@ -730,6 +730,7 @@ bienvenida:{t:'Bienvenida',s:()=>'',ic:'star'},
 resumen:{t:'Resumen',s:()=>'Tablero de dirección · '+periodLabel(S.period),ic:'home'},
 whatsapp:{t:'WhatsApp',s:()=>'Conversaciones que llegan y cuántas se convierten en cita',ic:'wa'},
 agenda:{t:'Agenda',s:()=>'Calendario de citas y días con más demanda',ic:'cal'},
+conversaciones:{t:'Conversaciones',s:()=>'WhatsApp de la clínica: el bot contesta y aquí atiende recepción',ic:'wa'},
 recordatorios:{t:'Recordatorios',s:()=>'Mensajes listos con el nombre de cada paciente: un día antes y el mismo día',ic:'phone'},
 redes:{t:'Redes sociales',s:()=>'Seguidores de Facebook e Instagram y cuánto van creciendo',ic:'trend'},
 contenido:{t:'Contenido para publicar',s:()=>'Fotos, videos e información para armar publicaciones y anuncios',ic:'upload'},
@@ -1192,20 +1193,78 @@ async function doUpload(e){e.preventDefault();const files=[...($('#up_f').files|
   b.disabled=false;if(ok){toast(files.length?(ok===1?'Listo: se subió 1 archivo':'Listo: se subieron '+ok+' archivos'):'Listo: Claude recibió su idea');$('#up_n').value='';$('#up_t').value='';render()}else msg.textContent='No se subió ningún archivo.'}
 const AG_URL_UP='https://script.google.com/macros/s/AKfycbwI2vy7N_wwHTRxeho9m2YNPtQ0vBs2t7xzvWTqUVUJ2xNnWzhQzrxYA4UxGFoWvbdx/exec';
 
-const RENDER={recordatorios:vRecordatorios,redes:vRedes,contenido:vContenido,bienvenida:vBienvenida,equipo:vEquipo,resumen:vResumen,whatsapp:vWhatsapp,agenda:vAgenda,pacientes:vPacientes,ventas:vVentas,gastos:vGastos,utilidades:vUtilidades,servicios:vServicios,ajustes:vAjustes};
+
+/* ================= Conversaciones (WhatsApp de la clínica) ================= */
+const BOT_URL='https://script.google.com/macros/s/AKfycbxIErfOUE6AZEDapR19XWXxP6Y9lTvpD5RGiSDHDBunq0mdSU5VekFSW2oshBlZm9wy/exec';
+const CV={chats:[],sel:null,msgs:[],loaded:false,err:'',humano:0,botActivo:false,seen:{},busy:false,draft:''};
+function cvKey(){try{return localStorage.getItem('smcm-agenda-key')||''}catch(e){return ''}}
+async function cvCall(body){const r=await fetch(BOT_URL,{method:'POST',body:JSON.stringify({...body,key:cvKey()})});return r.json()}
+function cvName(c){return c.name||('+'+c.phone)}
+function cvTel(p){const d=String(p).replace(/\D/g,'').slice(-10);return d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'):p}
+function cvTime(t){if(!t)return '';const d=t.slice(0,10),h=t.slice(11,16);return d===TODAY?h:fdateS(d)+' '+h}
+async function cvLoad(quiet){if(!cvKey()||S.mode!=='live')return;try{const j=await cvCall({op:'chats'});if(!j.ok){CV.err=j.error;return}
+  const prevH=new Set(CV.chats.filter(c=>c.humano).map(c=>c.phone));CV.chats=j.chats||[];CV.botActivo=!!j.botActivo;CV.loaded=true;CV.err='';
+  const nh=CV.chats.filter(c=>c.humano);CV.humano=nh.length;
+  const nuevos=nh.filter(c=>!prevH.has(c.phone));if(quiet&&nuevos.length)cvAlert(nuevos[0]);
+  if(CV.sel){const t=await cvCall({op:'thread',phone:CV.sel});if(t.ok)CV.msgs=t.msgs}
+  if(S.view==='conversaciones'||quiet!==true)render();else renderSide()}catch(e){CV.err='red'}}
+function cvAlert(c){toast('🔔 '+cvName(c)+' quiere hablar con una persona');try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();setTimeout(()=>{o.frequency.value=1175},180);setTimeout(()=>{o.stop();a.close()},420)}catch(e){}
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification('Paciente quiere hablar con una persona',{body:cvName(c)+': '+(c.lastText||'').slice(0,90)})}catch(e){}}
+async function cvOpen(phone){CV.sel=phone;CV.msgs=[];render();try{const t=await cvCall({op:'thread',phone});if(t.ok){CV.msgs=t.msgs;render();const b=$('#cv-msgs');if(b)b.scrollTop=b.scrollHeight}}catch(e){}}
+async function cvSend(){const ta=$('#cv-text');const text=(ta?.value||'').trim();if(!text||CV.busy)return;CV.busy=true;const btn=$('#cv-send');if(btn)btn.disabled=true;
+  try{const j=await cvCall({op:'send',phone:CV.sel,text,autor:S.cfg.recepcion||''});if(j.ok){CV.draft='';CV.msgs.push({t:new Date().toISOString().slice(0,19).replace('T',' '),p:CV.sel,w:'recepción',m:text,g:''});toast('Enviado');cvLoad()}
+    else toast(j.error==='ventana'?'Pasaron más de 24 h desde el último mensaje del paciente: WhatsApp no deja escribirle gratis. Espere a que él escriba.':j.error==='sin-whatsapp'?'El WhatsApp todavía no está conectado al bot.':'No se pudo enviar. Intente de nuevo.',true)}
+  catch(e){toast('Revise su conexión.',true)}finally{CV.busy=false;render();const b=$('#cv-msgs');if(b)b.scrollTop=b.scrollHeight}}
+const CV_RAPIDAS=[
+ ['Saludo','¡Hola! 😊 Le atiende recepción de San Miguel Centro Médico. ¿En qué le podemos ayudar?'],
+ ['Un momento','Con gusto 😊 Permítame un momento, reviso y le confirmo.'],
+ ['Cita confirmada','¡Listo! ✅ Su cita quedó agendada. Le esperamos; si necesita cambiarla, aquí estamos.'],
+ ['Ubicación','📍 Estamos atrás de la iglesia, a un lado del Centro de Salud, en Chapa de Mota.\nhttps://maps.google.com/?q=19.814194,-99.5250771'],
+ ['Gracias','Gracias a usted 💙 Que tenga excelente día.']];
+function vConversaciones(){
+  if(S.mode!=='live')return `<div class="glass card empty"><b>Disponible con sus datos reales</b>Las conversaciones de WhatsApp aparecen cuando el panel está en modo de datos reales.</div>`;
+  if(!CV.loaded){setTimeout(()=>cvLoad(),0);return `<div class="glass card empty"><b>Cargando conversaciones…</b></div>`}
+  const q=S.q.trim().toLowerCase();
+  const list=CV.chats.filter(c=>!q||cvName(c).toLowerCase().includes(q)||c.phone.includes(q.replace(/\D/g,'')));
+  const sel=CV.chats.find(c=>c.phone===CV.sel);
+  const notif=('Notification' in window)&&Notification.permission==='default';
+  const left=`<div class="glass card" style="padding:12px;display:flex;flex-direction:column;min-height:0">
+    <div class="search" style="margin-bottom:10px"><span>${ic('search')}</span><input class="input" id="q" placeholder="Buscar paciente o número" value="${esc(S.q)}"></div>
+    <div style="overflow:auto;flex:1;min-height:0">${list.length?list.map(c=>`<div data-act="cv-open" data-id="${esc(c.phone)}" style="cursor:pointer;padding:10px;border-radius:12px;margin-bottom:4px;${c.phone===CV.sel?'background:rgba(64,212,230,.12)':''}">
+      <div class="who" style="gap:10px">${avatar(cvName(c))}<div style="min-width:0;flex:1"><div style="display:flex;gap:6px;align-items:center"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cvName(c))}</b><span class="sp"></span><small class="muted">${cvTime(c.last)}</small></div>
+      <small style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.lastWho==='bot'?'🤖 ':c.lastWho==='recepción'?'Usted: ':''}${esc(c.lastText)}</small>
+      ${c.humano?'<span class="pill" style="--c:#fb7185;margin-top:4px">Quiere hablar con una persona</span>':c.pausa?'<span class="pill" style="--c:#f2c879;margin-top:4px">Atiende recepción</span>':''}</div></div></div>`).join(''):'<div class="empty">Aún no hay conversaciones</div>'}</div></div>`;
+  const right=sel?`<div class="glass card" style="padding:0;display:flex;flex-direction:column;min-height:0">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)">${avatar(cvName(sel))}<div style="min-width:180px;flex:1"><b>${esc(cvName(sel))}</b><small class="muted" style="display:block">${cvTel(sel.phone)} · ${sel.pausa?'El bot está en pausa en este chat':'El bot contesta este chat'}</small></div>
+      ${sel.humano?`<button class="btn sm" data-act="cv-atendido" data-id="${esc(sel.phone)}">${ic('check')}Atendido</button>`:''}
+      ${sel.pausa?`<button class="btn sm ghost" data-act="cv-resume" data-id="${esc(sel.phone)}">🤖 Que conteste el bot</button>`:`<button class="btn sm ghost" data-act="cv-pause" data-id="${esc(sel.phone)}">✋ Atiendo yo</button>`}
+      <button class="btn sm ghost" data-act="cv-cita" data-id="${esc(sel.phone)}">${ic('cal')}Registrar cita</button></div>
+    <div id="cv-msgs" style="flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:0">${CV.msgs.length?CV.msgs.map(m=>m.w==='sistema'?`<div class="muted" style="align-self:center;font-size:12px;text-align:center">${esc(m.m)} · ${cvTime(m.t)}</div>`:`<div style="max-width:78%;align-self:${m.w==='paciente'?'flex-start':'flex-end'};background:${m.w==='paciente'?'rgba(255,255,255,.07)':m.w==='bot'?'rgba(64,212,230,.14)':'rgba(37,211,102,.18)'};padding:9px 12px;border-radius:14px;white-space:pre-wrap;font-size:14px;line-height:1.45">${esc(m.m)}<div class="muted" style="font-size:11px;margin-top:4px;text-align:right">${m.w==='bot'?'🤖 Bot · ':m.w==='recepción'?'Recepción · ':''}${cvTime(m.t)}</div></div>`).join(''):'<div class="muted" style="margin:auto">Cargando…</div>'}</div>
+    <div style="padding:12px;border-top:1px solid rgba(255,255,255,.08)">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${CV_RAPIDAS.map((r,i)=>`<button class="btn sm ghost" data-act="cv-rapida" data-id="${i}">${r[0]}</button>`).join('')}</div>
+      ${sel.ventana?'':'<div class="muted" style="font-size:12px;margin-bottom:6px">⚠️ Pasaron más de 24 horas desde el último mensaje del paciente: WhatsApp solo deja contestar gratis cuando él vuelva a escribir.</div>'}
+      <div style="display:flex;gap:8px"><textarea class="input" id="cv-text" rows="2" style="flex:1;resize:vertical" placeholder="Escriba su respuesta… (Enter para enviar)">${esc(CV.draft)}</textarea><button class="btn pri" id="cv-send" data-act="cv-send">${ic('wa')}Enviar</button></div></div></div>`
+    :`<div class="glass card empty"><b>Elija una conversación</b>Los chats donde el paciente pidió hablar con una persona aparecen marcados en rojo.</div>`;
+  return `${!CV.botActivo?`<div class="banner rv"><span class="dot"></span><span><b>El bot todavía no está encendido.</b> Aquí aparecerán todos los chats del WhatsApp de la clínica en cuanto conectemos el número.</span></div>`:''}
+    ${notif?`<div class="banner rv" style="margin-top:10px"><span class="dot"></span><span>Active los avisos para enterarse al momento cuando un paciente pida hablar con una persona.</span><span class="sp"></span><button class="btn sm" data-act="cv-notif">Activar avisos</button></div>`:''}
+    <style>.cvgrid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:16px;height:calc(100vh - 190px);min-height:480px;margin-top:14px}@media(max-width:820px){.cvgrid{grid-template-columns:1fr;grid-template-rows:240px 70vh;height:auto}}</style><div class="cvgrid">${left}${right}</div>`}
+let cvTick=0;setInterval(()=>{if(document.hidden)return;cvTick++;if(S.view==='conversaciones'||cvTick%3===0)cvLoad(true)},10000);
+setTimeout(()=>cvLoad(true),6000);
+
+const RENDER={conversaciones:vConversaciones,recordatorios:vRecordatorios,redes:vRedes,contenido:vContenido,bienvenida:vBienvenida,equipo:vEquipo,resumen:vResumen,whatsapp:vWhatsapp,agenda:vAgenda,pacientes:vPacientes,ventas:vVentas,gastos:vGastos,utilidades:vUtilidades,servicios:vServicios,ajustes:vAjustes};
 
 /* ================= Render ================= */
 function renderSide(){const d=D();const t=today();const a=new Date(t.getFullYear(),t.getMonth(),1),b=new Date(t.getFullYear(),t.getMonth()+1,0);const F=fin({a,b});const sp=split(F.ut);const p=pct1();
   const waHoy=d.whatsapp.find(x=>x.fecha===TODAY);const citasHoy=d.citas.filter(c=>c.fecha===TODAY&&c.estado!=='Cancelada').length;
   const item=(k,lbl,extra='')=>`<a href="#${k}" class="${S.view===k?'on':''}">${ic(VIEWS[k].ic)}<span>${lbl}</span>${extra}</a>`;
   $('#side').innerHTML=`<div class="brand"><div class="logo"><img src="${S.cfg.logo||LOGO_DEFAULT}" alt="Logo de ${esc(S.cfg.clinica)}"></div><div><b>${esc(S.cfg.clinica)}</b><small>Chapa de Mota</small></div></div>
-  <nav class="nav"><div class="lbl">General</div>${item('bienvenida','Inicio')}${item('resumen','Resumen')}${item('whatsapp','WhatsApp',waHoy?`<span class="badge">${waHoy.conversaciones}</span>`:'')}${item('agenda','Agenda',citasHoy?`<span class="badge" style="background:rgba(56,189,248,.15);color:#7dd3fc">${citasHoy} hoy</span>`:'')}${item('recordatorios','Recordatorios',recPend()?`<span class="badge" style="background:rgba(242,200,121,.15);color:#f2c879">${recPend()}</span>`:'')}${item('pacientes','Pacientes')}
+  <nav class="nav"><div class="lbl">General</div>${item('bienvenida','Inicio')}${item('resumen','Resumen')}${item('whatsapp','WhatsApp',waHoy?`<span class="badge">${waHoy.conversaciones}</span>`:'')}${item('agenda','Agenda',citasHoy?`<span class="badge" style="background:rgba(56,189,248,.15);color:#7dd3fc">${citasHoy} hoy</span>`:'')}${item('conversaciones','Conversaciones',CV.humano?`<span class="badge" style="background:rgba(251,113,133,.18);color:#fb7185">${CV.humano}</span>`:'')}${item('recordatorios','Recordatorios',recPend()?`<span class="badge" style="background:rgba(242,200,121,.15);color:#f2c879">${recPend()}</span>`:'')}${item('pacientes','Pacientes')}
   <div class="lbl">Marketing</div>${item('redes','Redes sociales')}${item('contenido','Contenido',D().contenido.filter(x=>x.estado==='Nuevo').length?`<span class="badge">${D().contenido.filter(x=>x.estado==='Nuevo').length}</span>`:'')}
   <div class="lbl">Finanzas</div>${item('ventas','Ventas')}${item('gastos','Gastos')}${item('utilidades','Utilidades')}
   <div class="lbl">Clínica</div>${item('equipo','Equipo médico')}${item('servicios','Servicios')}${item('ajustes','Ajustes')}</nav>
   <div class="split-mini"><div class="t">Reparto · ${MESL[t.getMonth()]}</div><div class="bar"><div style="width:${p*100}%;background:#40d4e6"></div><div style="flex:1;background:#f2c879"></div></div>
   <div class="row"><span>${esc(S.cfg.socioNombre)} ${Math.round(p*100)}%</span><b class="num">${money(sp.socio)}</b></div><div class="row"><span>${esc(S.cfg.miNombre)} ${Math.round((1-p)*100)}%</span><b class="num">${money(sp.yo)}</b></div></div>`}
-function renderTop(){const v=VIEWS[S.view];const showP=!['agenda','ajustes','bienvenida','recordatorios','redes','contenido'].includes(S.view);
+function renderTop(){const v=VIEWS[S.view];const showP=!['agenda','ajustes','bienvenida','recordatorios','redes','contenido','conversaciones'].includes(S.view);
   $('#top').innerHTML=`${S.view==='bienvenida'?`<div><div class="eyebrow">${esc(S.cfg.clinica)}</div><div class="clock" id="clock2">${esc(clockText())}</div></div>`:`<div><h1>${v.t}</h1><div class="sub">${esc(v.s())}</div></div>`}<span class="sp"></span>${showP?periodSeg():''}
   <div class="dd" id="dd"><button class="btn pri" data-act="dd" aria-haspopup="true">${ic('plus')}Registrar</button><div class="dd-menu glass">
   <button data-act="new-venta">${ic('cash')}Venta</button><button data-act="new-gasto">${ic('receipt')}Gasto</button><button data-act="new-cita">${ic('cal')}Cita</button><button data-act="new-pac">${ic('users')}Paciente</button><button data-act="new-wa">${ic('wa')}WhatsApp del día</button><button data-act="new-svc">${ic('steth')}Servicio</button></div></div>`}
@@ -1225,7 +1284,7 @@ function render(){const enter=lastView!==S.view;lastView=S.view;chartN=0;CHARTS=
 function scheduleRender(){cancelAnimationFrame(rq);rq=requestAnimationFrame(render)}
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$$('.kpi .v,.big,.donut .ctr b,.partner b').forEach(el=>{const txt=el.textContent;const m=txt.match(/-?[\d,]+(\.\d+)?/);if(!m)return;const target=parseFloat(m[0].replace(/,/g,''));if(!target)return;const dec=(m[1]||'').length-1;const t0=performance.now();
   const step=now=>{const k=Math.min(1,(now-t0)/1000);const e=1-Math.pow(1-k,3);const v=target*e;el.textContent=txt.replace(m[0],dec>0?v.toLocaleString('es-MX',{minimumFractionDigits:dec,maximumFractionDigits:dec}):Math.round(v).toLocaleString('es-MX'));if(k<1)requestAnimationFrame(step);else el.textContent=txt};requestAnimationFrame(step)})}
-function bindView(){const uf=$('#upform');if(uf)uf.onsubmit=doUpload;$$('[data-cont]').forEach(sl=>sl.onchange=()=>{const x=byId('contenido',sl.dataset.cont);if(x)save('contenido',{...x,estado:sl.value})});const q=$('#q');if(q)q.oninput=()=>{S.q=q.value;S.limit=40;scheduleRender()};const fo=$('#forigen');if(fo)fo.onchange=()=>{S.origen=fo.value;render()};
+function bindView(){const cvt=$('#cv-text');if(cvt){cvt.oninput=()=>{CV.draft=cvt.value};cvt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();cvSend()}}}const cvm=$('#cv-msgs');if(cvm&&!cvm.dataset.s){cvm.dataset.s=1;cvm.scrollTop=cvm.scrollHeight}const uf=$('#upform');if(uf)uf.onsubmit=doUpload;$$('[data-cont]').forEach(sl=>sl.onchange=()=>{const x=byId('contenido',sl.dataset.cont);if(x)save('contenido',{...x,estado:sl.value})});const q=$('#q');if(q)q.oninput=()=>{S.q=q.value;S.limit=40;scheduleRender()};const fo=$('#forigen');if(fo)fo.onchange=()=>{S.origen=fo.value;render()};
   const f=$('#cfgform');if(f){const r=$('#c_pct');r.oninput=()=>{$('#pctv').textContent=r.value+'% / '+(100-r.value)+'%'};
     f.onsubmit=e=>{e.preventDefault();saveCfg({directora:$('#c_dir2').value.trim(),saludo:$('#c_sal').value.trim(),lema:$('#c_lema').value.trim(),correo:$('#c_mail').value.trim(),web:$('#c_web').value.trim(),metaMensual:+$('#c_meta').value||0,direccion:$('#c_dir').value.trim(),whatsapp:$('#c_wa').value.trim(),telefono:$('#c_tel').value.trim(),instagram:$('#c_ig').value.trim(),apertura:$('#c_ap').value,clinica:$('#c_clinica').value.trim()||DEFAULT_CFG.clinica,socioNombre:$('#c_socio').value.trim()||'Socio',miNombre:$('#c_mi').value.trim()||'Yo',socioPct:+r.value,moneda:$('#c_mon').value})}}
   const lf=$('#logof');if(lf)lf.onchange=()=>{const file=lf.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,256/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);saveCfg({logo:cv.toDataURL('image/png')})};img.onerror=()=>toast('No se pudo leer la imagen. Prueba con PNG o JPG.',true);img.src=rd.result};rd.readAsDataURL(file)}}
@@ -1364,6 +1423,15 @@ document.addEventListener('click',async e=>{const pb=e.target.closest('[data-per
     case 'rec-undo':{const c=byId('citas',id);if(c){const k=el.dataset.k;const o={...c};delete o[k==='dia'?'recDia':'recHoy'];save('citas',o)}break}
     case 'rec-conf':{const c=byId('citas',id);if(c)save('citas',{...c,estado:'Confirmada'});break}
     case 'new-red':fRed();break;case 'edit-red':fRed(byId('redes',id));break;
+    case 'cv-open':cvOpen(id);break;
+    case 'cv-send':cvSend();break;
+    case 'cv-rapida':{const ta=$('#cv-text');if(ta){ta.value=(ta.value?ta.value+'\n':'')+CV_RAPIDAS[+id][1];CV.draft=ta.value;ta.focus()}break}
+    case 'cv-pause':cvCall({op:'pause',phone:id}).then(()=>{toast('Usted atiende este chat: el bot no contestará');cvLoad()});break;
+    case 'cv-resume':cvCall({op:'resume',phone:id}).then(()=>{toast('El bot vuelve a contestar este chat');cvLoad()});break;
+    case 'cv-atendido':cvCall({op:'atendido',phone:id}).then(()=>{toast('Marcado como atendido');cvLoad()});break;
+    case 'cv-notif':try{Notification.requestPermission().then(()=>render())}catch(e){}break;
+    case 'cv-cita':{const c=CV.chats.find(x=>x.phone===id);const tel=String(id).replace(/\D/g,'').slice(-10);const ex=D().pacientes.find(p=>String(p.telefono||'').replace(/\D/g,'').slice(-10)===tel);
+      if(ex)fCita({pacienteId:ex.id,origen:'WhatsApp'});else{ensurePac(c&&c.name?c.name:'Paciente '+tel,{telefono:tel,origen:'WhatsApp'}).then(pid=>fCita({pacienteId:pid,origen:'WhatsApp'}))}break}
     case 'cont-copy':{const x=byId('contenido',id);if(x){const t=(x.texto||'')+(x.hashtags?'\n\n'+x.hashtags:'');navigator.clipboard.writeText(t).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar',true))}break}
     case 'cont-pulir':{let key='';try{key=localStorage.getItem('smcm-agenda-key')||''}catch(_){}el.disabled=true;el.textContent='Redactando…';
       fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'pulir',key,id})}).then(r=>r.json()).then(j=>{if(j.ok){const a=D().contenido;const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]={id,...j.o};toast('Texto listo');render()}else{toast(j.error==='sin-clave'?'La redacción automática se activa en cuanto conectemos los créditos de Claude. Mientras, Claude la redacta desde el chat.':'No se pudo redactar. Intente otra vez.',true);render()}}).catch(()=>{toast('Revise su conexión.',true);render()});break}
