@@ -73,6 +73,19 @@ a{color:var(--accent)}
 .top h1{font-family:var(--font-serif);font-size:32px;font-weight:500;letter-spacing:0}
 .top .sub{color:var(--muted);font-size:13px}
 .top .sp{flex:1}
+.av-hero{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.av-hero>div{flex:1 1 360px}.av-h{font-family:var(--font-serif);font-weight:500;font-size:28px;margin:4px 0 8px}
+.av-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.av-card{display:flex;flex-direction:column;gap:10px}.av-card.old{opacity:.62}
+.av-top{display:flex;align-items:center;gap:8px}.av-top .sp{flex:1}
+.av-tema{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.av-when{white-space:nowrap;flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(64,212,230,.12);color:var(--accent)}.av-when.hoy{background:var(--gold);color:#04121a}
+.av-date{font-family:var(--font-serif);font-size:21px;line-height:1.25;color:var(--text)}
+.av-txt{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.av-bot{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(37,211,102,.07);border:1px solid rgba(37,211,102,.22);color:var(--text)}
+.av-lbl{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4ade80;margin-bottom:3px}
+.av-act{display:flex;align-items:center;gap:6px;margin-top:auto}.av-act .sp{flex:1}
+
 .content{flex:1;overflow-y:auto;padding:6px 30px 40px;scroll-behavior:smooth}
 .content::-webkit-scrollbar,.side::-webkit-scrollbar{width:10px}
 .content::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
@@ -536,6 +549,7 @@ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
 trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
 ticket:'<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M13 6v12" stroke-dasharray="2 2"/>',
 check:'<path d="M5 12l4.5 4.5L19 7"/>',
+megaphone:'<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
 heart:'<path d="M12 20s-7-4.5-9-9.5C1.7 6.8 4.3 4 7.2 4c2 0 3.6 1.2 4.8 3 1.2-1.8 2.8-3 4.8-3 2.9 0 5.5 2.8 4.2 6.5-2 5-9 9.5-9 9.5z"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
@@ -558,7 +572,7 @@ const CAT_C=['#38bdf8','#40d4e6','#f2c879','#a78bfa','#25d366','#fb923c','#94a3b
 const METODOS=['Efectivo','Tarjeta','Transferencia'];
 const CAT_S=['Consulta','Especialidad','Paquete','Imagen','Laboratorio','Rehabilitación','Salud mental','Dental','Farmacia','Procedimiento','Otros'];
 const SVC_C={'Paquete':'#f2c879','Imagen':'#c084fc','Salud mental':'#f472b6','Dental':'#60a5fa','Rehabilitación':'#fb923c','Laboratorio':'#a78bfa','Farmacia':'#34d399','Consulta':'#40d4e6','Especialidad':'#38bdf8','Estudios':'#a78bfa','Procedimiento':'#f2c879','Otros':'#94a3b8'};
-const COLS=['servicios','medicos','pacientes','citas','ventas','gastos','whatsapp','redes','contenido'];
+const COLS=['servicios','medicos','pacientes','citas','ventas','gastos','whatsapp','redes','contenido','avisos'];
 const OPS=['pacientes','citas','ventas','gastos','whatsapp'];
 const APERTURA='2026-03-02';
 /* Catálogo real: horarios y precios enviados por la clínica por WhatsApp el 13 nov 2026 */
@@ -638,8 +652,8 @@ function genDemo(){
 /* ================= Estado ================= */
 const DEFAULT_CFG={directora:'Dra. Gabriela Reyna Narváez',saludo:'Gaby Reyna',direccion:'Atrás de la iglesia, a un lado del Centro de Salud. Chapa de Mota, Estado de México, C.P. 54350',telefono:'712 434 2542',lema:'Todo lo que tu salud necesita, en un mismo lugar',frase:'Tu salud, nuestra prioridad',correo:'hola@centromedicosm.com.mx',web:'sanmiguelcentromedico.vercel.app',metaMensual:110000,catalogo2:false,whatsapp:'712 434 2542',instagram:'@sanmiguel_cm',apertura:APERTURA,clinica:'San Miguel Centro Médico',socioNombre:'Socio',miNombre:'Yo',socioPct:70,moneda:'MXN',logo:'',iniciado:false,pagados:{}};
 const S={mode:'demo',view:'resumen',period:'mes',cfg:{...DEFAULT_CFG},agenda:null,selDay:TODAY,q:'',origen:'Todos',limit:40,db:null,dbState:'connecting',ready:{},pickedDemo:false,canWrite:true};
-let DEMO=genDemo();DEMO.redes=DEMO.redes||[];DEMO.contenido=DEMO.contenido||[];
-const LIVE={medicos:[],servicios:[],pacientes:[],citas:[],ventas:[],gastos:[],whatsapp:[],redes:[],contenido:[]};
+let DEMO=genDemo();DEMO.redes=DEMO.redes||[];DEMO.contenido=DEMO.contenido||[];DEMO.avisos=DEMO.avisos||demoAvisos();
+const LIVE={medicos:[],servicios:[],pacientes:[],citas:[],ventas:[],gastos:[],whatsapp:[],redes:[],contenido:[],avisos:[]};
 const D=()=>S.mode==='demo'?DEMO:LIVE;
 const pct1=()=>Math.min(100,Math.max(0,+S.cfg.socioPct||0))/100;
 S.agenda=new Date(today().getFullYear(),today().getMonth(),1);
@@ -739,6 +753,7 @@ agenda:{t:'Agenda',s:()=>'Calendario de citas y días con más demanda',ic:'cal'
 conversaciones:{t:'Conversaciones',s:()=>'WhatsApp de la clínica: el bot contesta y aquí atiende recepción',ic:'wa'},
 recordatorios:{t:'Recordatorios',s:()=>'Mensajes listos con el nombre de cada paciente: un día antes y el mismo día',ic:'phone'},
 redes:{t:'Redes sociales',s:()=>'Seguidores de Facebook e Instagram y cuánto van creciendo',ic:'trend'},
+avisos:{t:'Avisos para pacientes',s:()=>'Fechas de especialistas y avisos que el asistente de WhatsApp usa al contestar',ic:'megaphone'},
 contenido:{t:'Contenido para publicar',s:()=>'Fotos, videos e información para armar publicaciones y anuncios',ic:'upload'},
 pacientes:{t:'Pacientes',s:()=>'Expediente comercial de cada paciente',ic:'users'},
 ventas:{t:'Ventas',s:()=>'Cobros registrados · '+periodLabel(S.period),ic:'cash'},
@@ -1257,7 +1272,7 @@ function vConversaciones(){
 let cvTick=0;setInterval(()=>{if(document.hidden)return;cvTick++;if(S.view==='conversaciones'||cvTick%3===0)cvLoad(true)},10000);
 setTimeout(()=>cvLoad(true),6000);
 
-const RENDER={conversaciones:vConversaciones,recordatorios:vRecordatorios,redes:vRedes,contenido:vContenido,bienvenida:vBienvenida,equipo:vEquipo,resumen:vResumen,whatsapp:vWhatsapp,agenda:vAgenda,pacientes:vPacientes,ventas:vVentas,gastos:vGastos,utilidades:vUtilidades,servicios:vServicios,ajustes:vAjustes};
+const RENDER={avisos:vAvisos,conversaciones:vConversaciones,recordatorios:vRecordatorios,redes:vRedes,contenido:vContenido,bienvenida:vBienvenida,equipo:vEquipo,resumen:vResumen,whatsapp:vWhatsapp,agenda:vAgenda,pacientes:vPacientes,ventas:vVentas,gastos:vGastos,utilidades:vUtilidades,servicios:vServicios,ajustes:vAjustes};
 
 /* ================= Render ================= */
 function renderSide(){const d=D();const t=today();const a=new Date(t.getFullYear(),t.getMonth(),1),b=new Date(t.getFullYear(),t.getMonth()+1,0);const F=fin({a,b});const sp=split(F.ut);const p=pct1();
@@ -1267,10 +1282,10 @@ function renderSide(){const d=D();const t=today();const a=new Date(t.getFullYear
   <nav class="nav"><div class="lbl">General</div>${item('bienvenida','Inicio')}${item('resumen','Resumen')}${item('whatsapp','WhatsApp',waHoy?`<span class="badge">${waHoy.conversaciones}</span>`:'')}${item('agenda','Agenda',citasHoy?`<span class="badge" style="background:rgba(56,189,248,.15);color:#7dd3fc">${citasHoy} hoy</span>`:'')}${item('conversaciones','Conversaciones',CV.humano?`<span class="badge" style="background:rgba(251,113,133,.18);color:#fb7185">${CV.humano}</span>`:'')}${item('recordatorios','Recordatorios',recPend()?`<span class="badge" style="background:rgba(242,200,121,.15);color:#f2c879">${recPend()}</span>`:'')}${item('pacientes','Pacientes')}
   <div class="lbl">Marketing</div>${item('redes','Redes sociales')}${item('contenido','Contenido',D().contenido.filter(x=>x.estado==='Nuevo').length?`<span class="badge">${D().contenido.filter(x=>x.estado==='Nuevo').length}</span>`:'')}
   <div class="lbl">Finanzas</div>${item('ventas','Ventas')}${item('gastos','Gastos')}${item('utilidades','Utilidades')}
-  <div class="lbl">Clínica</div>${item('equipo','Equipo médico')}${item('servicios','Servicios')}${item('ajustes','Ajustes')}</nav>
+  <div class="lbl">Clínica</div>${item('avisos','Avisos',avBadge())}${item('equipo','Equipo médico')}${item('servicios','Servicios')}${item('ajustes','Ajustes')}</nav>
   <div class="split-mini"><div class="t">Reparto · ${MESL[t.getMonth()]}</div><div class="bar"><div style="width:${p*100}%;background:#40d4e6"></div><div style="flex:1;background:#f2c879"></div></div>
   <div class="row"><span>${esc(S.cfg.socioNombre)} ${Math.round(p*100)}%</span><b class="num">${money(sp.socio)}</b></div><div class="row"><span>${esc(S.cfg.miNombre)} ${Math.round((1-p)*100)}%</span><b class="num">${money(sp.yo)}</b></div></div>`}
-function renderTop(){const v=VIEWS[S.view];const showP=!['agenda','ajustes','bienvenida','recordatorios','redes','contenido','conversaciones'].includes(S.view);
+function renderTop(){const v=VIEWS[S.view];const showP=!['agenda','ajustes','bienvenida','recordatorios','redes','contenido','conversaciones','avisos'].includes(S.view);
   $('#top').innerHTML=`${S.view==='bienvenida'?`<div><div class="eyebrow">${esc(S.cfg.clinica)}</div><div class="clock" id="clock2">${esc(clockText())}</div></div>`:`<div><h1>${v.t}</h1><div class="sub">${esc(v.s())}</div></div>`}<span class="sp"></span>${showP?periodSeg():''}
   <div class="dd" id="dd"><button class="btn pri" data-act="dd" aria-haspopup="true">${ic('plus')}Registrar</button><div class="dd-menu glass">
   <button data-act="new-venta">${ic('cash')}Venta</button><button data-act="new-gasto">${ic('receipt')}Gasto</button><button data-act="new-cita">${ic('cal')}Cita</button><button data-act="new-pac">${ic('users')}Paciente</button><button data-act="new-wa">${ic('wa')}WhatsApp del día</button><button data-act="new-svc">${ic('steth')}Servicio</button></div></div>`}
@@ -1330,6 +1345,52 @@ async function initDb(){let d=null;try{d=await window.claude?.use?.('db')}catch(
     const has=OPS.some(c=>LIVE[c].length)||S.cfg.iniciado;if(has&&!S.pickedDemo){S.mode='live';ensureCatalog()}}scheduleRender()};
   COLS.forEach(col=>{db.collection(P(col)).onSnapshot(snap=>{LIVE[col]=snap.docs.map(x=>({...x.data(),id:x.id}));done(col,snap.metadata.fromCache)},err=>{pending.delete(col);if(err.code!=='revoked'){S.dbState=pending.size?S.dbState:'ready'}scheduleRender()})});
   db.doc(P('config')+'/general').onSnapshot(snap=>{if(snap.exists)S.cfg={...DEFAULT_CFG,...snap.data()};done('config',snap.metadata.fromCache)},()=>{pending.delete('config');scheduleRender()})}
+
+
+/* ================= Avisos para pacientes (los usa el asistente de WhatsApp) ================= */
+const AV_TEMAS=['Traumatología','Cardiología y medicina interna','Pediatría','Ultrasonidos','Ginecología','Quiropráctico','Psicología','Terapia física','Laboratorio','Odontología','Medicina general','Promoción','Horario de la clínica','Aviso general'];
+const AV_QUIEN={'Traumatología':'el traumatólogo','Cardiología y medicina interna':'el cardiólogo','Pediatría':'la pediatra','Ultrasonidos':'el médico de ultrasonidos','Ginecología':'la ginecóloga','Quiropráctico':'el quiropráctico','Psicología':'la psicóloga','Terapia física':'la fisioterapeuta'};
+function demoAvisos(){const t=today();const f=n=>ymd(addDays(t,n));return [
+ {id:'av1',tema:'Traumatología',fecha:f(5),hasta:f(5),hIni:'09:00',hFin:'14:00',texto:'Consulta $850. Traer estudios previos si los tiene.',autor:'Recepción',creado:f(-2)},
+ {id:'av2',tema:'Cardiología y medicina interna',fecha:f(12),hasta:f(12),hIni:'10:00',hFin:'15:00',texto:'Consulta $1,200. Lugares limitados, se aparta por WhatsApp.',autor:'Recepción',creado:f(-1)},
+ {id:'av3',tema:'Promoción',fecha:f(0),hasta:f(20),hIni:'',hFin:'',texto:'Paquete de laboratorio: química sanguínea y biometría hemática a precio especial todo el mes.',autor:'Dirección',creado:f(-3)},
+ {id:'av4',tema:'Pediatría',fecha:f(-4),hasta:f(-4),hIni:'09:00',hFin:'13:00',texto:'Consulta pediátrica.',autor:'Recepción',creado:f(-12)}]}
+const cap1=t=>t?t[0].toUpperCase()+t.slice(1):t;
+const avFin=a=>a.hasta&&a.hasta>=a.fecha?a.hasta:a.fecha;
+const avVig=a=>avFin(a)>=TODAY;
+const avHr=h=>{if(!h)return '';const [H,M]=h.split(':').map(Number);const ap=H<12?'a. m.':'p. m.';return `${((H+11)%12)+1}${M?':'+String(M).padStart(2,'0'):''} ${ap}`};
+function avCuando(a){const d=parse(a.fecha);let t=`${DOWL[d.getDay()]} ${d.getDate()} de ${MESL[d.getMonth()]}`;
+  if(a.hasta&&a.hasta>a.fecha){const h=parse(a.hasta);t=`del ${d.getDate()} de ${MESL[d.getMonth()]} al ${h.getDate()} de ${MESL[h.getMonth()]}`}
+  if(a.hIni)t+=a.hFin?`, de ${avHr(a.hIni)} a ${avHr(a.hFin)}`:`, desde las ${avHr(a.hIni)}`;return t}
+function avFrase(a){const q=AV_QUIEN[a.tema];const c=avCuando(a);
+  const end=t=>/\.$/.test(t)?t:t+'.';const base=end(q?`${cap1(q)} viene ${a.hasta&&a.hasta>a.fecha?c:'el '+c}`:`${a.tema}: ${a.hasta&&a.hasta>a.fecha?c:'el '+c}`);
+  return `${base}${a.texto?' '+a.texto.trim():''}`}
+function avFalta(a){const n=Math.round((parse(a.fecha)-today())/864e5);if(n<0&&avVig(a))return 'Vigente hoy';if(n===0)return 'Hoy';if(n===1)return 'Mañana';return `En ${n} días`}
+const avAll=()=>[...(D().avisos||[])];
+function avSinFecha(){const all=avAll();const temas=[...new Set(all.filter(a=>!avVig(a)&&AV_QUIEN[a.tema]).map(a=>a.tema))];return temas.filter(t=>!all.some(a=>a.tema===t&&avVig(a)))}
+function avBadge(){const n=avSinFecha().length;return n?`<span class="badge" style="background:rgba(242,200,121,.16);color:var(--gold)">${n}</span>`:''}
+function fAviso(a={},tema){const nuevo=!a.id;form({title:nuevo?'Nuevo aviso':'Editar aviso',sub:'El asistente de WhatsApp lo usará al contestar hasta que pase la fecha',fields:[
+  {id:'tema',label:'¿De qué es el aviso?',type:'select',options:AV_TEMAS,value:a.tema||tema||'Traumatología',span:1},
+  {id:'fecha',label:'Fecha (o primer día)',type:'date',value:a.fecha||'',req:1},
+  {id:'hasta',label:'Último día (si dura varios días)',type:'date',value:a.hasta&&a.hasta!==a.fecha?a.hasta:''},
+  {id:'hIni',label:'Desde (hora, opcional)',type:'time',value:a.hIni||''},
+  {id:'hFin',label:'Hasta (hora, opcional)',type:'time',value:a.hFin||''},
+  {id:'texto',label:'Detalles para el paciente',type:'textarea',value:a.texto||'',ph:'Ej. Consulta $850. Lugares limitados. Traer estudios previos.',span:1}],
+  ok:nuevo?'Publicar aviso':'Guardar',
+  onSubmit:x=>{if(x.hasta&&x.hasta<x.fecha){toast('El último día no puede ser antes de la fecha.',true);return false}
+    return save('avisos',{...a,tema:x.tema,fecha:x.fecha,hasta:x.hasta||x.fecha,hIni:x.hIni,hFin:x.hFin,texto:x.texto.trim(),autor:a.autor||(S.cfg.directora&&S.view?'Clínica':'Clínica'),creado:a.creado||TODAY,act:TODAY})}})}
+function vAvisos(){const all=avAll();const vig=all.filter(avVig).sort((a,b)=>a.fecha.localeCompare(b.fecha));const pas=all.filter(a=>!avVig(a)).sort((a,b)=>avFin(b).localeCompare(avFin(a)));const sin=avSinFecha();
+  const card=(a,i,old)=>`<div class="glass card av-card rv ${old?'old':''}" style="--i:${i}">
+    <div class="av-top"><span class="av-tema">${esc(a.tema)}</span><span class="sp"></span>${old?`<span class="tag">Ya pasó</span>`:`<span class="av-when ${avFalta(a)==='Hoy'?'hoy':''}">${avFalta(a)}</span>`}</div>
+    <div class="av-date">${esc(cap1(avCuando(a)))}</div>
+    ${a.texto?`<p class="av-txt">${esc(a.texto)}</p>`:''}
+    ${old?'':`<div class="av-bot"><span class="av-lbl">Así lo dirá el asistente</span>“${esc(avFrase(a))}”</div>`}
+    <div class="av-act">${old&&AV_QUIEN[a.tema]?`<button class="btn sm pri" data-act="new-aviso" data-tema="${esc(a.tema)}">${ic('plus')}Poner nueva fecha</button>`:''}<span class="sp"></span><button class="btn sm ghost" data-act="edit-aviso" data-id="${a.id}">${ic('edit')}Editar</button><button class="btn sm ghost" data-act="del" data-col="avisos" data-id="${a.id}" aria-label="Eliminar">${ic('trash')}</button></div></div>`;
+  return `<div class="av-hero glass card rv" style="--i:0"><div><div class="eyebrow">Avisos para pacientes</div><h2 class="av-h">Lo que el asistente sabe hoy</h2><p class="muted">Escriban aquí cuándo viene cada especialista, promociones o cambios de horario. El asistente de WhatsApp lo usa al contestar. Cuando la fecha pasa, deja de ofrecerla sola y responde que la próxima fecha aún no está confirmada.</p></div><button class="btn pri" data-act="new-aviso">${ic('plus')}Nuevo aviso</button></div>
+  ${sin.length?`<div class="banner" style="margin-top:16px"><span class="dot"></span><span><b>Sin fecha nueva:</b> ${sin.map(esc).join(', ')}. Ya pasó su última visita y no hay otra registrada. Mientras tanto, el asistente dirá que la fecha está por confirmarse.</span></div>`:''}
+  <div class="sec-h"><h2>Vigentes</h2><span>${vig.length} ${vig.length===1?'aviso':'avisos'} · el asistente los usa</span></div>
+  ${vig.length?`<div class="av-grid">${vig.map((a,i)=>card(a,i,false)).join('')}</div>`:`<div class="glass card empty rv"><p class="muted">No hay avisos vigentes. Toque <b>Nuevo aviso</b> para agregar la próxima visita de un especialista.</p></div>`}
+  ${pas.length?`<div class="sec-h"><h2>Ya pasaron</h2><span>El asistente ya no los ofrece</span></div><div class="av-grid">${pas.slice(0,12).map((a,i)=>card(a,i,true)).join('')}</div>`:''}`}
 
 /* ================= Modales y formularios ================= */
 function closeModal(){$('#modal-root').innerHTML=''}
@@ -1411,6 +1472,7 @@ document.addEventListener('click',async e=>{const pb=e.target.closest('[data-per
     case 'mclose':closeModal();break;
     case 'new-venta':if(!d.servicios.length&&!d.pacientes.length){}fVenta();break;
     case 'edit-venta':fVenta(byId('ventas',id));break;
+    case 'new-aviso':fAviso({},el.dataset.tema);break;case 'edit-aviso':fAviso(byId('avisos',id));break;
     case 'new-gasto':fGasto();break;case 'edit-gasto':fGasto(byId('gastos',id));break;
     case 'new-cita':fCita({},el.dataset.day);break;case 'edit-cita':fCita(byId('citas',id));break;
     case 'new-cita-p':closeModal();fCita({pacienteId:id,origen:byId('pacientes',id)?.origen});break;
