@@ -2007,11 +2007,11 @@ function vPublicar(){const d=D();const rs=[...(d.redes||[])].sort((a,b)=>a.fecha
   const quick=[['now','Ahora'],['h9','Hoy 9:00 am',TODAY,'09:00'],['h16','Hoy 4:00 pm',TODAY,'16:00'],['m9','Mañana 9:00 am',ymd(addDays(today(),1)),'09:00'],['m16','Mañana 4:00 pm',ymd(addDays(today(),1)),'16:00']].filter(q=>!(q[2]===TODAY&&q[3]<=nowHM()));
   const media=PB.mediaUrl?(PB.mediaType.startsWith('video')?`<video src="${PB.mediaUrl}" muted playsinline loop autoplay></video>`:`<img src="${PB.mediaUrl}" alt="">`):'';
   const prevTxt=PB.texto||PB.idea||'Aquí se verá el texto de su publicación.';
-  return `<div class="x-status rv" style="--i:0">${['fb','ig','tt'].map(k=>`<span class="x-conn">${netIc(k,28)}<span>${NET[k].n}</span><em class="${k==='tt'?'no':'p'}">${k==='tt'?'Sin cuenta':'Conexión pendiente'}</em></span>`).join('')}</div>
+  return `<div class="x-status rv" style="--i:0">${['fb','ig','tt'].map(k=>`<span class="x-conn">${netIc(k,28)}<span>${NET[k].n}</span><em class="${k==='tt'&&!(window.TTST&&TTST.conectado)?'no':'p'}">${k==='tt'?(window.TTST&&TTST.conectado?(TTST.directo?'Conectado ✓':'Conectado · borrador'):'Por conectar'):'Conexión pendiente'}</em></span>`).join('')}</div>
   <div class="x-pub">
    <div class="glass x-card rv" style="--i:1">
     <div class="x-step"><i>1</i>¿Dónde se publica?</div>
-    <div class="x-nets">${['fb','ig','tt'].map(k=>`<button class="x-netbtn ${PB.nets[k]?'on':''}" data-act="x-net" data-k="${k}"><span class="tick">${PB.nets[k]?ic('check'):''}</span>${netIc(k,52)}<b>${NET[k].n}</b><small>${k==='tt'?'Cuenta por abrir':(+(k==='fb'?last.facebook:last.instagram)||0).toLocaleString('es-MX')+' seguidores'}</small></button>`).join('')}</div>
+    <div class="x-nets">${['fb','ig','tt'].map(k=>`<button class="x-netbtn ${PB.nets[k]?'on':''}" data-act="x-net" data-k="${k}"><span class="tick">${PB.nets[k]?ic('check'):''}</span>${netIc(k,52)}<b>${NET[k].n}</b><small>${k==='tt'?(window.TTST&&TTST.conectado?'Videos y reels':'Por conectar'):(+(k==='fb'?last.facebook:last.instagram)||0).toLocaleString('es-MX')+' seguidores'}</small></button>`).join('')}</div>
     <div class="x-step"><i>2</i>¿Qué tipo?</div>
     <div class="x-chips">${[['Publicación','🖼️'],['Historia','⏱️'],['Video / Reel','🎬']].map(([f,e])=>`<button class="x-chip ${PB.fmt===f?'on':''}" data-act="x-fmt" data-f="${f}">${e} ${f}</button>`).join('')}</div>
     <div class="x-step"><i>3</i>¿Qué quiere decir?</div>
@@ -2047,7 +2047,7 @@ function pubDone(x,k){return !!((x.hecho||{})[k])||(x.estado==='Publicada'&&!x.h
 function pubTicks(x){return `<div class="x-ticks">${['fb','ig','tt'].map(k=>{const va=pubNets(x).includes(k);const ok=va&&pubDone(x,k);const h=(x.hecho||{})[k];return `<button class="x-tk ${va?(ok?'ok':'pend'):'no'}" ${va?`data-act="x-tick" data-id="${x.id}" data-k="${k}"`:'disabled'} title="${NET[k].n}: ${va?(ok?'publicada':'falta publicar (toque para palomear)'):'no se publica aquí'}">${netIc(k,30)}<span class="mk">${ok?ic('check'):va?'':'–'}</span><small>${va?(ok?(h&&h.length>10?h.slice(11,16):'Listo'):'Falta'):'No va'}</small></button>`}).join('')}</div>`}
 function pubRow(x){const nets=(x.redes&&x.redes.length?x.redes:['fb','ig']);const col=PUB_LBL[x.estado]||'#94a3b8';const pv=x.url&&/\.(jpe?g|png|webp|gif)|googleusercontent|drive/i.test(x.url)&&x.tipo!=='Video'?`style="background-image:url('${esc(x.thumb||x.url)}')"`:'';
   return `<div class="x-post"><div class="pv" ${pv}>${pv?'':(x.tipo==='Video'?'🎬':'📝')}</div><div class="bd"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:14.5px">${esc(x.titulo||x.tema||x.formato||'Publicación')}</b><span class="x-st" style="--c:${col}">${esc(x.estado==='Publicada'?'Publicada ✓':x.estado||'Lista')}</span></div>
-    <p>${esc(x.texto||x.nota||'')}</p>${pubTicks(x)}${x.errorMsg&&x.estado!=='Publicada'?`<div style="color:#fca5a5;font-size:12.5px;margin:-4px 0 8px">⚠ ${esc(x.errorMsg)}</div>`:''}<div class="x-acts" style="margin:0"><span class="muted" style="font-size:12.5px;align-self:center">${x.cuando?esc(dayLabel(x.cuando.slice(0,10))+' · '+h12(x.cuando.slice(11,16))):esc(fdateS(x.fecha||TODAY))}</span><span style="flex:1"></span>
+    <p>${esc(x.texto||x.nota||'')}</p>${pubTicks(x)}${x.errorMsg&&x.estado!=='Publicada'?`<div style="color:#fca5a5;font-size:12.5px;margin:-4px 0 8px">⚠ ${esc(x.errorMsg)}</div>`:''}${x.ttNota?`<div style="color:var(--gold);font-size:12.5px;margin:-4px 0 8px">📲 ${esc(x.ttNota)}</div>`:''}<div class="x-acts" style="margin:0"><span class="muted" style="font-size:12.5px;align-self:center">${x.cuando?esc(dayLabel(x.cuando.slice(0,10))+' · '+h12(x.cuando.slice(11,16))):esc(fdateS(x.fecha||TODAY))}</span><span style="flex:1"></span>
     ${x.texto?`<button class="btn sm ghost" data-act="cont-copy" data-id="${x.id}">${ic('copy')}Copiar texto</button>`:''}${x.url?`<a class="btn sm ghost" href="${esc(x.url)}" target="_blank" rel="noopener">${ic('image')}Archivo</a>`:''}
     ${x.estado!=='Publicada'?`<button class="btn sm pri" data-act="x-pubok" data-id="${x.id}">${ic('check')}Palomear todas</button>`:''}<button class="btn icon ghost" data-act="del" data-col="contenido" data-id="${x.id}" aria-label="Borrar">${ic('trash')}</button></div></div></div>`}
 function pbRead(){const i=$('#x-idea');if(i)PB.idea=i.value;const t=$('#x-texto');if(t)PB.texto=t.value}
@@ -2412,6 +2412,8 @@ try{route()}catch(e){try{render()}catch(_){}}
 .vw-cta small{display:block;color:var(--muted);font-size:13.5px;margin-top:3px}
 .vw-cta .go{margin-left:auto;flex:none;padding:10px 16px;border-radius:999px;background:var(--accent);color:#04121a;font-weight:800;font-size:14px}
 @media(max-width:600px){.vw-cta{flex-wrap:wrap;gap:10px 14px}.vw-cta>span:nth-child(2){flex:1;min-width:0}.vw-cta .go{margin-left:0;width:100%;text-align:center;padding:13px}}
+.vw-tt{display:flex;align-items:center;gap:14px;padding:14px 18px;margin:-6px 0 18px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line)}.vw-tt>span{flex:1;min-width:0}.vw-tt b{display:block;font-size:15px}.vw-tt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.vw-tt svg,.vw-tt img{flex:none}
+@media(max-width:600px){.vw-tt{flex-wrap:wrap}.vw-tt .btn{width:100%;justify-content:center}}
 #vw{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;background:rgba(2,10,16,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #vw.show{display:block}
 .vw-in{max-width:1040px;margin:0 auto;padding:20px 16px 90px}
@@ -2747,7 +2749,15 @@ function useVideo(){if(!VW.out||!window.PB)return;const PB=window.PB;if(VW.out.s
   toast('🎬 Video puesto en el paso 4. Ahora toca "Que Claude lo escriba bonito", elige cuándo y publica.')}
 
 /* ---------- eventos ---------- */
-const _pub=RENDER.publicar;RENDER.publicar=()=>vwCta()+_pub();
+const TTST=window.TTST={loaded:false,configurado:false,conectado:false,nombre:'',directo:false,busy:false};
+function ttKey(){try{return localStorage.getItem('smcm-agenda-key')||''}catch(e){return ''}}
+async function ttEstado(){const key=ttKey();if(!key||S.mode!=='live')return;try{const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'tiktok',accion:'estado',key})});const j=await r.json();if(j.ok){Object.assign(TTST,j,{loaded:true});if(S.view==='publicar')render()}}catch(e){}}
+function ttBar(){if(S.mode!=='live')return '';const n=TTST.nombre?` (${esc(TTST.nombre)})`:'';
+  const tt=window.__netIc?__netIc('tt',30):'🎵';
+  if(TTST.conectado)return `<div class="vw-tt rv" style="--i:0">${tt}<span><b>TikTok conectado${n}</b><small>${TTST.directo?'Los videos que marques con TikTok se publican solos.':'Mientras TikTok aprueba la app, los videos llegan como <b>borrador</b> a las notificaciones de TikTok: ábrelo en el celular y toca Publicar.'}</small></span></div>`;
+  return `<div class="vw-tt rv" style="--i:0">${tt}<span><b>TikTok por conectar</b><small>${TTST.configurado?'Toca el botón, entra con la cuenta de TikTok de la clínica y acepta.':TTST.loaded?'Falta terminar la app de TikTok para desarrolladores.':'Revisando…'}</small></span>${TTST.configurado?`<button class="btn pri" data-vw="ttcon" ${TTST.busy?'disabled':''}>Conectar TikTok</button>`:''}</div>`}
+const _pub=RENDER.publicar;RENDER.publicar=()=>vwCta()+ttBar()+_pub();
+setTimeout(ttEstado,800);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!b)return;const a=b.dataset.vw;
   if(a==='open'){autofill(false);vwRender();return}
   vwRead();
@@ -2759,7 +2769,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!
    case 'ai':vwAI();break;
    case 'make':make();break;
    case 'cancel':if(RUN){RUN.stop=true;RUN.why='Cancelaste el video.'}break;
-   case 'use':useVideo();break}});
+   case 'use':useVideo();break;
+   case 'ttcon':(async()=>{TTST.busy=true;render();try{const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'tiktok',accion:'url',key:ttKey()})});const j=await r.json();if(j.ok&&j.url){location.href=j.url;return}toast(j.error||'No se pudo abrir TikTok.',true)}catch(e){toast('Sin conexión con el servidor.',true)}TTST.busy=false;render()})();break}});
 document.addEventListener('change',e=>{if(e.target.id==='vw-file'){vwRead();addFiles([...(e.target.files||[])])}
   const c=e.target.dataset&&e.target.dataset.vwc;if(c){VW[c]=e.target.checked}});
 document.addEventListener('input',e=>{const r=e.target.dataset&&e.target.dataset.vwr;if(!r)return;const i=+e.target.dataset.i;const c=VW.clips[i];if(!c)return;

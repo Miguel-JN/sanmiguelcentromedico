@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar TikTok | San Miguel Centro Médico</title>
+<meta name="description" content="Conexión de la cuenta de TikTok de San Miguel Centro Médico.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B2A3C">
+<link rel="canonical" href="https://sanmiguelcentromedico.vercel.app/tiktok.html">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6FBFC;color:#1D3442;font:16px/1.7 Inter,system-ui,sans-serif}
+a{color:#0E7A8A}a:hover{color:#0B2A3C}
+header{background:#0B2A3C;padding:18px 24px}
+header .in{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header img{height:44px;width:auto;display:block}
+header a.back{color:#CFE3EA;text-decoration:none;font-weight:600;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:40px 24px 72px}
+h1,h2{font-family:Manrope,Inter,sans-serif;color:#0B2A3C}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px}
+h2{font-size:21px;margin:36px 0 10px}
+p,li{margin:0 0 12px}
+ul{padding-left:22px;margin:0 0 12px}
+.card{background:#FFFFFF;border:1px solid #E3EEF1;border-radius:18px;padding:22px 24px;margin-top:20px}
+.muted{color:#4A6170;font-size:15px}
+footer{background:#071E2C;color:#B9D3DB;padding:28px 24px;font-size:14px;text-align:center}
+footer a{color:#29BCD0}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <a href="./"><img src="img/logo-horizontal-blanco.png" alt="San Miguel Centro Médico"></a>
+    <a class="back" href="./">← Volver al inicio</a>
+  </div>
+</header>
+
+<main>
+  <h1>Conectar TikTok</h1>
+  <div class="card" id="box"><p id="msg">Conectando la cuenta de TikTok de la clínica…</p></div>
+  <p class="muted">Esta página solo la usa la aplicación interna de San Miguel Centro Médico para publicar sus propios videos en su cuenta de TikTok. Ver <a href="terminos.html">Términos</a> y <a href="privacidad.html">Aviso de privacidad</a>.</p>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),m=document.getElementById('msg');
+  var api='https://script.google.com/macros/s/AKfycbwI2vy7N_wwHTRxeho9m2YNPtQ0vBs2t7xzvWTqUVUJ2xNnWzhQzrxYA4UxGFoWvbdx/exec';
+  var back='<p><a href="https://sanmiguelcentromedico-panel.vercel.app/#publicar"><b>← Volver a la app</b></a></p>';
+  if(!q.get('state')){m.innerHTML='Abre esta página desde el botón <b>Conectar TikTok</b> de la app de la clínica.'+back;return}
+  var u=api+'?action=ttcb&state='+encodeURIComponent(q.get('state'))+'&code='+encodeURIComponent(q.get('code')||'')+'&error='+encodeURIComponent(q.get('error')||'')+'&error_description='+encodeURIComponent(q.get('error_description')||'');
+  history.replaceState(null,'',location.pathname);
+  fetch(u).then(function(r){return r.json()}).then(function(j){
+    m.innerHTML=j.ok?'✅ <b>TikTok quedó conectado'+(j.nombre?' ('+j.nombre.replace(/[<>&]/g,'')+')':'')+'.</b> Ya puedes publicar videos en TikTok desde la app.'+back:'⚠️ No se pudo conectar: '+String(j.error||'error').replace(/[<>&]/g,'')+back;
+  }).catch(function(){m.innerHTML='⚠️ Sin conexión con el servidor de la clínica. Intenta de nuevo.'+back});
+})();
+</script>
+</main>
+
+<footer>
+  © 2026 San Miguel Centro Médico · Chapa de Mota, Estado de México · <a href="https://wa.me/527124342542">WhatsApp 712 434 2542</a>
+</footer>
+</body>
+</html>
