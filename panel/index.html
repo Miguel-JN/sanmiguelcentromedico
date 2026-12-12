@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Sora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,50;1,9..144,300..600,50&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Mundo visual único: noche clínica, vidrio esmerilado, aqua médico + oro para el reparto */
@@ -21,9 +21,9 @@
   --text:#e9f5f5; --muted:#8ea8ad; --faint:#5d777c;
   --accent:#40d4e6; --accent-2:#38bdf8; --gold:#f2c879;
   --good:#34d399; --warn:#fbbf24; --bad:#fb7185; --wa:#25d366;
-  --font-display:'Sora', 'Segoe UI', system-ui, sans-serif;
-  --font-body:'Manrope', 'Segoe UI', system-ui, sans-serif;
-  --font-serif:'Bodoni Moda', 'Didot', Georgia, serif;
+  --font-display:'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body:'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-serif:'Fraunces', Georgia, serif;
   --r:20px; color-scheme:dark;
   /* Layout: barra lateral de vidrio + lienzo de tarjetas en rejilla */
 }
@@ -1781,6 +1781,52 @@ setInterval(()=>{['#clock','#clock2'].forEach(q=>{const c=$(q);if(c)c.textConten
   .x-cita{flex-wrap:wrap}.x-cita .bd{flex-basis:60%}
   .top h1{font-size:24px}
 }
+/* ===== v2.1 tipografía y estilo ===== */
+body{font-family:var(--font-body);font-feature-settings:"ss01","cv11";letter-spacing:-.005em}
+.num,.x-m b,.x-fol b,.x-cita .hr b,.x-day b,.kpi .v{font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.top h1,.x-dayh h2,.av-h,.sec-h h2,.modal-h h2{font-family:var(--font-serif);font-weight:500;font-variation-settings:"opsz" 96,"SOFT" 50;letter-spacing:-.02em}
+.top h1{font-size:40px;line-height:1.05}
+.x-h h3,.card-h h3{font-family:var(--font-serif);font-weight:500;font-size:22px;letter-spacing:-.01em;font-variation-settings:"opsz" 48}
+.x-hero .x-greet{font-family:var(--font-serif);font-style:italic;font-weight:400;font-size:24px}
+.x-hero .x-name{font-family:var(--font-serif);font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 30;letter-spacing:-.035em;font-size:clamp(46px,7vw,84px)}
+.x-tile b{font-family:var(--font-serif);font-weight:500;font-size:22px;letter-spacing:-.01em}
+.x-tile{border-radius:26px;padding:22px 22px 20px;min-height:150px;position:relative;overflow:hidden}
+.x-tile::after{content:"";position:absolute;right:-30px;bottom:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 35%,transparent),transparent 70%);pointer-events:none}
+.x-tile .ico{width:56px;height:56px;border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 45%,transparent),color-mix(in srgb,var(--c) 14%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.x-card{border-radius:28px}
+.x-step{font-family:var(--font-serif);font-weight:500;font-size:21px;letter-spacing:-.01em}
+.x-step i{font-family:var(--font-display);font-weight:800}
+.x-dayh h2{font-size:34px}
+.btn{font-weight:700;letter-spacing:-.005em}
+.eyebrow{letter-spacing:.18em}
+/* pendientes en rojo */
+.btn.pend{border-color:rgba(248,113,113,.6);color:#fecaca;background:linear-gradient(135deg,rgba(239,68,68,.32),rgba(239,68,68,.1))}
+.btn.pend svg{stroke:#fca5a5}
+.btn.pend .cnt{background:#ef4444;color:#fff;animation:pendPulse 2s ease-out infinite}
+@keyframes pendPulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}70%{box-shadow:0 0 0 9px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.x-pendbig{border-color:rgba(248,113,113,.6);background:linear-gradient(135deg,rgba(239,68,68,.3),rgba(239,68,68,.08));box-shadow:0 18px 40px -18px rgba(239,68,68,.6)}
+.x-pendbig .n{background:linear-gradient(145deg,#f87171,#dc2626);color:#fff;font-family:var(--font-display)}
+.x-pendbig b{font-family:var(--font-serif);font-weight:500;font-size:24px}
+.x-pendbig small{color:#fecaca}
+.x-pendbig.ok{border-color:rgba(52,211,153,.4);background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(52,211,153,.04));box-shadow:none}.x-pendbig.ok .n{background:var(--good)}
+.pend-modal{max-width:880px!important;width:min(880px,calc(100vw - 24px))!important}
+.pd-sec{margin:20px 0 10px;display:flex;align-items:center;gap:10px}
+.pd-sec h3{font-family:var(--font-serif);font-weight:500;font-size:21px;margin:0}
+.pd-sec .n{min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:#ef4444;color:#fff;font:800 12.5px var(--font-display);display:inline-grid;place-items:center}
+.pd-sec .n.ok{background:var(--good)}
+.pd-sec small{color:var(--muted);font-size:12.5px;margin-left:auto}
+.x-pi.red{border-color:rgba(248,113,113,.45);background:linear-gradient(135deg,rgba(239,68,68,.14),rgba(239,68,68,.04))}
+.x-pi.red .t b{color:#fecaca}.x-pi.red .em{background:rgba(239,68,68,.2)}
+.x-pi.red.done{border-color:var(--line);background:rgba(255,255,255,.03)}.x-pi.red.done .t b{color:var(--muted)}
+.pd-svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pd-s{padding:14px;border-radius:16px;border:1px solid rgba(248,113,113,.4);background:linear-gradient(160deg,rgba(239,68,68,.12),rgba(239,68,68,.03))}
+.pd-s b{display:block;font-size:14.5px;margin-bottom:8px}
+.pd-tags{display:flex;gap:6px;flex-wrap:wrap}
+.pd-tag{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(239,68,68,.22);color:#fecaca;border:1px solid rgba(248,113,113,.4)}
+.pd-ok{padding:12px 14px;border-radius:14px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3);color:#a7f3d0;font-size:13.5px}
+.pd-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+@media (max-width:620px){.pd-sec small{display:none}.top h1{font-size:28px}}
+
 </style>
 <script id="v2js">
 /* ============ v2: interfaz simplificada (Inicio, Pendientes, Agenda, Publicar, Notas, Dinero) ============ */
@@ -1833,7 +1879,7 @@ window.renderSide=function(){const d=D();const citasHoy=d.citas.filter(c=>c.fech
   $('#side').innerHTML=`<div class="brand"><div class="logo"><img src="${S.cfg.logo||LOGO_DEFAULT}" alt="Logo de ${esc(S.cfg.clinica)}"></div><div><b>${esc(S.cfg.clinica)}</b><small>Chapa de Mota</small></div></div>
   <nav class="nav">${NAV.map(item).join('')}<a href="#" class="more-btn" data-m="1" data-act="x-more">${ic('grid')}<span>Más</span></a>
   <div class="v2-sub">${NAV2.map(item).join('')}</div></nav>`};
-window.renderTop=function(){const v=VIEWS[S.view]||VIEWS.bienvenida;const showP=S.view==='dinero'||S.view==='pacientes';const n=pendList().filter(x=>!x.done).length;
+window.renderTop=function(){const v=VIEWS[S.view]||VIEWS.bienvenida;const showP=S.view==='dinero'||S.view==='pacientes';const n=pendData().total;
   $('#top').innerHTML=`${S.view==='bienvenida'?`<div><div class="eyebrow">${esc(S.cfg.clinica)}</div><div class="clock" id="clock2">${esc(clockText())}</div></div>`:`<div><h1>${v.t}</h1>${v.s()?`<div class="sub">${esc(v.s())}</div>`:''}</div>`}<span class="sp"></span>${showP?periodSeg():''}
   <button class="btn pend" data-act="x-pend" title="Pendientes">${ic('bell')}<span class="hide-s">Pendientes</span>${n?`<span class="cnt">${n}</span>`:''}</button>
   <div class="dd" id="dd"><button class="btn pri" data-act="dd" aria-haspopup="true">${ic('plus')}<span class="hide-s">Nuevo</span></button><div class="dd-menu glass">
@@ -1841,37 +1887,69 @@ window.renderTop=function(){const v=VIEWS[S.view]||VIEWS.bienvenida;const showP=
 function instOK(){const b=document.getElementById('instBtn');return !!(b&&b.classList.contains('show'))}
 
 /* ---------- pendientes ---------- */
-function pendList(){const d=D();const out=[];const man=ymd(addDays(today(),1));
-  if(CV.humano)out.push({em:'💬',c:'#fb7185',t:`${CV.humano} ${CV.humano===1?'paciente quiere':'pacientes quieren'} hablar con una persona`,s:'Contéstele en Mensajes',go:'conversaciones'});
+const SVC_TEMA={cardiologia:'Cardiología y medicina interna','medicina-interna':'Cardiología y medicina interna',pediatria:'Pediatría',traumatologia:'Traumatología',quirofisico:'Quiropráctico'};
+function svcFalta(s){const f=[];const cat=s.categoria||'';
+  if(!(+s.precio)&&s.id!=='farmacia')f.push(['Laboratorio','Imagen'].includes(cat)?'Lista de precios':'Precio');
+  if(!String(s.descripcion||'').trim())f.push('Qué incluye');
+  if(!s.medicoId&&!['Laboratorio','Farmacia'].includes(cat))f.push('Nombre del doctor');
+  if(!String(s.horario||'').trim())f.push('Horario');
+  if(s.frecuencia){const t=SVC_TEMA[s.id];let vig=false;try{vig=!!t&&avAll().some(a=>a.tema===t&&avVig(a))}catch(e){}if(!vig&&!(s.proximaVisita&&s.proximaVisita>=TODAY))f.push('Próxima fecha')}
+  return f}
+const PEND_FIJOS=[
+ ['web','cardio-pag','🌐','Poner en la página la próxima fecha del cardiólogo','Hoy la página dice “pregunta la fecha”'],
+ ['web','dental-precios','🦷','Precios de tratamientos dentales','Resinas, endodoncia, prótesis, brackets y cirugía no tienen precio en la página'],
+ ['web','us-precios','🩻','Lista de precios de ultrasonidos','La página dice “Precio según estudio”'],
+ ['web','lab-precios','🧪','Lista de precios de laboratorio','Biometría, química sanguínea, examen de orina, hormonales…'],
+ ['web','anticipo','💳','Cuenta para el anticipo de $100','Para apartar ultrasonidos; la página aún no la muestra'],
+ ['web','fotos','📸','Fotos y videos reales','Consultorios, doctores y equipos. La página solo tiene fachada, recepción y una consulta'],
+ ['web','maps','📍','Verificar Google Maps y pedir reseñas','Se hace en vivo desde el celular de la clínica'],
+ ['redes','wa-bot','💬','Conectar el WhatsApp 712 434 2542 al asistente','Hace falta el celular de la clínica para el código'],
+ ['redes','meta','🔗','Conectar Facebook e Instagram para publicar solos','Meta pide un código al número 55 4923 4779, que ya no se tiene'],
+ ['redes','tiktok','🎵','Abrir la cuenta de TikTok','Para publicar también ahí'],
+ ['redes','comentarios','💭','Respuesta automática a comentarios','Facebook e Instagram, con enlace a la página'],
+ ['redes','app-cel','📲','Instalar la app en el celular de recepción y de la Dra.','Botón “Instalar la app” en Inicio']];
+function pendData(){const d=D();const H=S.cfg.pendHechos||{};const hoy=[];const man=ymd(addDays(today(),1));
+  if(CV.humano)hoy.push({em:'💬',t:`${CV.humano} ${CV.humano===1?'paciente quiere':'pacientes quieren'} hablar con una persona`,s:'Contéstele en Mensajes',go:'conversaciones'});
   const porConf=d.citas.filter(c=>(c.fecha===TODAY||c.fecha===man)&&c.estado==='Agendada');
-  if(porConf.length)out.push({em:'📅',c:'#38bdf8',t:`Confirmar ${porConf.length} ${porConf.length===1?'cita':'citas'} de hoy y mañana`,s:'Mándeles el recordatorio por WhatsApp',go:'agenda'});
+  if(porConf.length)hoy.push({em:'📅',t:`Confirmar ${porConf.length} ${porConf.length===1?'cita':'citas'} de hoy y mañana`,s:'Mándeles el recordatorio por WhatsApp',go:'agenda'});
   const vsel=new Set(d.ventas.map(v=>v.citaId).filter(Boolean));const sinCobro=d.citas.filter(c=>c.estado==='Atendida'&&c.fecha<=TODAY&&c.fecha>=ymd(addDays(today(),-7))&&!vsel.has(c.id));
-  if(sinCobro.length)out.push({em:'💵',c:'#34d399',t:`Registrar el cobro de ${sinCobro.length} ${sinCobro.length===1?'paciente':'pacientes'} que ya vinieron`,s:'Últimos 7 días',go:'agenda'});
-  try{avSinFecha().forEach(t=>out.push({em:'🩺',c:'#f2c879',t:`Poner la próxima fecha de ${t}`,s:'Ya pasó su última visita',go:'notas'}))}catch(e){}
-  const sinPrecio=d.servicios.filter(s=>!(+s.precio));
-  if(sinPrecio.length)out.push({em:'🏷️',c:'#a78bfa',t:`Poner precio a ${sinPrecio.length} ${sinPrecio.length===1?'servicio':'servicios'}`,s:sinPrecio.slice(0,3).map(s=>s.nombre).join(', ')+(sinPrecio.length>3?'…':''),go:'servicios'});
-  const pubs=(d.contenido||[]);const hoyPub=pubs.some(x=>(x.cuando||'').slice(0,10)===TODAY||(x.estado==='Publicada'&&(x.pubFecha||'')===TODAY));
-  if(!hoyPub)out.push({em:'📣',c:'#40d4e6',t:'Hacer la publicación de hoy',s:'Facebook e Instagram',go:'publicar'});
-  (S.cfg.pendientes||[]).forEach(p=>out.push({em:'📝',c:'#94a3b8',t:p.t,s:p.done?'Hecho':'Agregado por la clínica',man:p.id,done:!!p.done}));
-  return out}
-function openPend(){const L=pendList();const open=L.filter(x=>!x.done).length;
-  modal(`<div class="modal-h"><div><h2>Pendientes</h2><p>${open?`Hay ${open} ${open===1?'cosa':'cosas'} por hacer`:'¡Todo al día! 🎉'}</p></div><span class="sp"></span><button class="btn icon ghost" data-act="mclose" aria-label="Cerrar">${ic('x')}</button></div>
-  <div class="x-pl">${L.map(x=>`<div class="x-pi ${x.done?'done':''}" style="--c:${x.c}">${x.man?`<button class="x-chk ${x.done?'on':''}" data-act="x-pchk" data-id="${x.man}" aria-label="Marcar como hecho">${x.done?ic('check'):''}</button>`:''}<span class="em">${x.em}</span><div class="t"><b>${esc(x.t)}</b><small>${esc(x.s||'')}</small></div>
-    ${x.go?`<button class="btn sm pri" data-act="x-go" data-v="${x.go}">Ir</button>`:`<button class="btn icon ghost" data-act="x-pdel" data-id="${x.man}" aria-label="Quitar">${ic('trash')}</button>`}</div>`).join('')||'<div class="x-empty"><div class="em">✅</div><b>Sin pendientes</b></div>'}</div>
-  <form class="x-add" id="x-padd"><input class="x-in" id="x-pt" placeholder="Agregar un pendiente. Ej. Pedir precio del ultrasonido 4D" autocomplete="off"><button class="btn pri" type="submit">${ic('plus')}Agregar</button></form>`);
-  const f=$('#x-padd');f.onsubmit=e=>{e.preventDefault();const t=$('#x-pt').value.trim();if(!t)return;quietCfg({pendientes:[...(S.cfg.pendientes||[]),{id:uid(),t,f:TODAY}]});openPend();setTimeout(()=>$('#x-pt')?.focus(),50)}}
+  if(sinCobro.length)hoy.push({em:'💵',t:`Registrar el cobro de ${sinCobro.length} ${sinCobro.length===1?'paciente':'pacientes'}`,s:'Ya vinieron, falta anotar cuánto pagaron',go:'agenda'});
+  const pubs=(d.contenido||[]);if(!pubs.some(x=>(x.cuando||'').slice(0,10)===TODAY||(x.pubFecha||'')===TODAY))hoy.push({em:'📣',t:'Hacer la publicación de hoy',s:'Facebook, Instagram y TikTok',go:'publicar'});
+  const svc=d.servicios.map(x=>({s:x,f:svcFalta(x)})).filter(x=>x.f.length).sort((a,b)=>b.f.length-a.f.length);
+  const fijos=PEND_FIJOS.map(([g,k,em,t,sb])=>({g,k,em,t,s:sb,done:!!H[k]}));
+  const manual=(S.cfg.pendientes||[]).map(p=>({id:p.id,t:p.t,done:!!p.done}));
+  const total=hoy.length+svc.length+fijos.filter(x=>!x.done).length+manual.filter(x=>!x.done).length;
+  return {hoy,svc,fijos,manual,total}}
+function pendList(){const P=pendData();return [...P.hoy,...P.svc.map(x=>({t:x.s.nombre})),...P.fijos.filter(x=>!x.done),...P.manual.filter(x=>!x.done)]}
+function openPend(){const P=pendData();const sec=(t,n,sub)=>`<div class="pd-sec"><h3>${t}</h3><span class="n ${n?'':'ok'}">${n||'✓'}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const fx=g=>P.fijos.filter(x=>x.g===g).map(x=>`<div class="x-pi red ${x.done?'done':''}"><button class="x-chk ${x.done?'on':''}" data-act="x-fchk" data-k="${x.k}" aria-label="Marcar como hecho">${x.done?ic('check'):''}</button><span class="em">${x.em}</span><div class="t"><b>${esc(x.t)}</b><small>${esc(x.done?'Hecho':x.s)}</small></div></div>`).join('');
+  const nW=P.fijos.filter(x=>x.g==='web'&&!x.done).length,nR=P.fijos.filter(x=>x.g==='redes'&&!x.done).length;
+  modal(`<div class="modal-h"><div><h2>Pendientes</h2><p>${P.total?`Faltan <b style="color:#fca5a5">${P.total}</b> cosas. Lo rojo es lo que falta.`:'¡Todo al día! 🎉'}</p></div><span class="sp"></span><button class="btn icon ghost" data-act="mclose" aria-label="Cerrar">${ic('x')}</button></div>
+  <div class="x-pl" style="max-height:70vh">
+   ${sec('Para hoy',P.hoy.length)}
+   ${P.hoy.length?P.hoy.map(x=>`<div class="x-pi red"><span class="em">${x.em}</span><div class="t"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div><button class="btn sm pri" data-act="x-go" data-v="${x.go}">Ir</button></div>`).join(''):'<div class="pd-ok">Nada urgente para hoy.</div>'}
+   ${sec('Servicios: datos que faltan',P.svc.length,'Toque un servicio para completarlo')}
+   ${P.svc.length?`<div class="pd-svc">${P.svc.map(x=>`<div class="pd-s"><b>${esc(x.s.nombre)}</b><div class="pd-tags">${x.f.map(t=>`<span class="pd-tag">Falta: ${t}</span>`).join('')}</div><button class="btn sm" style="margin-top:10px" data-act="x-svc" data-id="${x.s.id}">${ic('edit')}Completar</button></div>`).join('')}</div>`:'<div class="pd-ok">Todos los servicios tienen precio, qué incluye, doctor y fecha.</div>'}
+   ${sec('Página web',nW,'Palomee cuando quede listo')}${fx('web')}
+   ${sec('Redes y WhatsApp',nR)}${fx('redes')}
+   ${sec('Otros pendientes',P.manual.filter(x=>!x.done).length)}
+   ${P.manual.map(x=>`<div class="x-pi red ${x.done?'done':''}"><button class="x-chk ${x.done?'on':''}" data-act="x-pchk" data-id="${x.id}" aria-label="Marcar como hecho">${x.done?ic('check'):''}</button><span class="em">📝</span><div class="t"><b>${esc(x.t)}</b><small>${x.done?'Hecho':'Agregado por la clínica'}</small></div><button class="btn icon ghost" data-act="x-pdel" data-id="${x.id}" aria-label="Quitar">${ic('trash')}</button></div>`).join('')}
+   <form class="x-add" id="x-padd"><input class="x-in" id="x-pt" placeholder="Agregar un pendiente. Ej. Pedir precio del ultrasonido 4D" autocomplete="off"><button class="btn pri" type="submit">${ic('plus')}Agregar</button></form>
+  </div>`,true);
+  $('.modal')?.classList.add('pend-modal');setTimeout(()=>{if(!openPend.keep){document.activeElement?.blur?.();const l=$('.x-pl');if(l)l.scrollTop=0}openPend.keep=false},30);
+  const f=$('#x-padd');f.onsubmit=e=>{e.preventDefault();const t=$('#x-pt').value.trim();if(!t)return;quietCfg({pendientes:[...(S.cfg.pendientes||[]),{id:uid(),t,f:TODAY}]});openPend.keep=true;openPend();setTimeout(()=>{$('#x-pt')?.focus()},60)}}
 
 /* ---------- inicio ---------- */
 function vInicio(){const d=D();const h=new Date().getHours();const saludo=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';const name=S.cfg.saludo||'Doctora';
   const hoy=d.citas.filter(c=>c.fecha===TODAY&&c.estado!=='Cancelada').sort((a,b)=>a.hora.localeCompare(b.hora));
-  const n=pendList().filter(x=>!x.done).length;
+  const n=pendData().total;
   const t=today();const F=fin({a:new Date(t.getFullYear(),t.getMonth(),1),b:new Date(t.getFullYear(),t.getMonth()+1,0)});
   let vig=[];try{vig=avAll().filter(avVig).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4)}catch(e){}const esp=vig.filter(a=>AV_QUIEN[a.tema]);
   const rs=[...(d.redes||[])].sort((a,b)=>a.fecha.localeCompare(b.fecha));const last=rs[rs.length-1]||{};
   const prox=(d.contenido||[]).filter(x=>x.cuando&&x.cuando.slice(0,10)>=TODAY&&x.estado!=='Publicada').sort((a,b)=>a.cuando.localeCompare(b.cuando))[0];
   return `<section class="x-hero rv" style="--i:0"><div class="x-who"><div class="x-greet">${saludo},</div><div class="x-name">${esc(name)}</div>
     <div class="x-line">Hoy hay <b>${hoy.length} ${hoy.length===1?'cita':'citas'}</b>${esp[0]?` · Próximo especialista: <b>${esc(esp[0].tema)}</b>, ${esc(dayLabel(esp[0].fecha).toLowerCase())}`:''}.</div></div>
-    <div style="display:flex;flex-direction:column;gap:10px"><button class="x-pendbig ${n?'':'ok'}" data-act="x-pend"><span class="n">${n||'✓'}</span><span><b>Pendientes</b><small>${n?'Toque para ver qué falta':'Todo al día'}</small></span></button>${instOK()?`<button class="btn ghost" data-act="x-inst" style="justify-content:center">📲 Instalar la app en este celular</button>`:''}</div></section>
+    <div style="display:flex;flex-direction:column;gap:10px"><button class="x-pendbig ${n?'':'ok'}" data-act="x-pend"><span class="n">${n||'✓'}</span><span><b>Pendientes</b><small>${n?'Toque para ver todo lo que falta':'Todo al día'}</small></span></button>${instOK()?`<button class="btn ghost" data-act="x-inst" style="justify-content:center">📲 Instalar la app en este celular</button>`:''}</div></section>
   <div class="x-tiles">
     <a class="x-tile rv" style="--c:#38bdf8;--i:1" href="#agenda"><span class="ico">${ic('cal')}</span><b>Agenda</b><small>${hoy.length?hoy.length+' citas hoy':'Ver y agendar citas'}</small></a>
     <a class="x-tile rv" style="--c:#f2c879;--i:2" href="#publicar"><span class="ico">${ic('send')}</span><b>Publicar</b><small>Facebook · Instagram · TikTok</small></a>
@@ -2044,6 +2122,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   switch(a){
    case 'x-pend':openPend();break;
    case 'x-go':closeModal();if(S.view===el.dataset.v)render();else location.hash=el.dataset.v;break;
+   case 'x-fchk':{const H={...(S.cfg.pendHechos||{})};const k=el.dataset.k;if(H[k])delete H[k];else H[k]=TODAY;quietCfg({pendHechos:H});openPend();break}
+   case 'x-svc':closeModal();fSvc(byId('servicios',id));break;
    case 'x-pchk':quietCfg({pendientes:(S.cfg.pendientes||[]).map(p=>p.id===id?{...p,done:!p.done}:p)});openPend();break;
    case 'x-pdel':quietCfg({pendientes:(S.cfg.pendientes||[]).filter(p=>p.id!==id)});openPend();break;
    case 'x-more':modal(`<div class="modal-h"><div><h2>Más</h2></div><span class="sp"></span><button class="btn icon ghost" data-act="mclose" aria-label="Cerrar">${ic('x')}</button></div><div class="x-sheet">${[...NAV.filter(n=>!n[2]),...NAV2].map(([k,l])=>`<a href="#${k}" data-act="mclose">${ic(VIEWS[k].ic)}${l}</a>`).join('')}</div>`);break;
