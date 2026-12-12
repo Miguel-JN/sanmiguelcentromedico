@@ -2924,16 +2924,16 @@ function bgArt(ctx){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'
 /* fotos sugeridas (Pexels) */
 const PX=window.PX={estado:null,key:'',fotos:[],loading:false,err:''};
 async function pxCall(body){const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'fotos',key:hkey(),...body})});return r.json()}
-async function pxEstado(){if(S.mode!=='live'){PX.estado='demo';return}try{const j=await pxCall({accion:'estado'});PX.estado=j.ok&&j.configurado?'ok':'sin'}catch(e){PX.estado='err'}if(PX.estado==='ok')pxBuscar();else render()}
+async function pxEstado(){if(S.mode!=='live'){PX.estado='demo';return}try{const j=await pxCall({accion:'estado'});PX.estado=j.ok&&j.configurado?'ok':'sin';PX.fuente=j.fuente||''}catch(e){PX.estado='err'}if(PX.estado==='ok')pxBuscar();else render()}
 async function pxBuscar(){const k=temaKey();if(PX.key===k&&PX.fotos.length)return;PX.key=k;PX.loading=true;PX.fotos=[];render();
   try{const j=await pxCall({accion:'buscar',q:TEMAS[k][1]});PX.fotos=j.ok?j.fotos:[];PX.err=j.ok?'':j.error}catch(e){PX.err='Sin conexión'}PX.loading=false;render()}
 async function pxUsar(id){const f=PX.fotos.find(x=>String(x.id)===String(id));if(!f)return;if(HS.fotos.length>=4){toast('Máximo 4 fotos: quita una primero.',true);return}
   const ya=HS.fotos.findIndex(x=>x.px===f.id);if(ya>=0){HS.fotos.splice(ya,1);render();return}
   toast('Trayendo foto…');try{const j=await pxCall({accion:'img',url:f.src});if(!j.ok)throw 0;HS.fotos.push({url:j.data,px:f.id,autor:f.autor});render()}catch(e){toast('No se pudo traer esa foto.',true)}}
 function pxBox(){const k=temaKey();const nom=TEMAS[k][0];
-  if(PX.estado==='sin')return `<div class="hs-px"><b>📸 Fotos sugeridas de ${esc2(nom)}</b><small>Falta conectar Pexels (fotos gratis). Pega aquí la clave de pexels.com/api:</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="x-in" id="px-key" placeholder="Clave de la API de Pexels" autocomplete="off" style="flex:1;min-width:200px"><button class="btn pri" data-hs="pxkey">Guardar</button></div></div>`;
+  if(PX.estado==='sin')return `<div class="hs-px"><b>📸 Fotos sugeridas de ${esc2(nom)}</b><small>Falta conectar el banco de fotos gratis (Pixabay). Pega aquí la clave que sale en pixabay.com/api/docs:</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="x-in" id="px-key" placeholder="Clave de la API (Pixabay)" autocomplete="off" style="flex:1;min-width:200px"><button class="btn pri" data-hs="pxkey">Guardar</button></div></div>`;
   if(PX.estado!=='ok')return '';
-  return `<div class="hs-px"><b>📸 Fotos sugeridas de ${esc2(nom)}</b><small>Toca las que te gusten (hasta 4). Fotos gratis de <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</small>
+  return `<div class="hs-px"><b>📸 Fotos sugeridas de ${esc2(nom)}</b><small>Toca las que te gusten (hasta 4). Fotos gratis de ${esc2(PX.fuente||'Pixabay')}.</small>
    <div class="hs-pxg">${PX.loading?'<span class="muted">Buscando…</span>':PX.fotos.map(f=>`<button data-hs="px" data-id="${f.id}" class="${HS.fotos.some(x=>x.px===f.id)?'on':''}" style="background-image:url('${esc2(f.thumb)}')" title="${esc2(f.alt||'')} · ${esc2(f.autor)}"></button>`).join('')||`<span class="muted">${esc2(PX.err||'Sin resultados')}</span>`}</div></div>`}
 
 function tiny(img){const c=document.createElement('canvas');c.width=54;c.height=96;cover(c.getContext('2d'),img,0,0,54,96);return c}
@@ -3076,7 +3076,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!
    case 'tab':HS.tab=b.dataset.k;render();break;
    case 'src':HS.src=b.dataset.id;autoText();render();if(PX.estado==='ok')pxBuscar();break;
    case 'px':pxUsar(b.dataset.id);break;
-   case 'pxkey':(async()=>{const v=(document.getElementById('px-key')||{}).value||'';if(!v.trim()){toast('Pega la clave.',true);return}try{const j=await pxCall({accion:'clave',pexels:v.trim()});if(j.ok){toast('Pexels conectado ✓');PX.estado='ok';pxBuscar()}else toast(j.error||'No se pudo.',true)}catch(e){toast('Sin conexión.',true)}})();break;
+   case 'pxkey':(async()=>{const v=(document.getElementById('px-key')||{}).value||'';if(!v.trim()){toast('Pega la clave.',true);return}try{const j=await pxCall({accion:'clave',pexels:v.trim()});if(j.ok){toast((j.fuente||'Fotos')+' conectado ✓');PX.fuente=j.fuente;PX.estado='ok';pxBuscar()}else toast(j.error||'No se pudo.',true)}catch(e){toast('Sin conexión.',true)}})();break;
    case 'estilo':HS.estilo=b.dataset.k;rerender();break;
    case 'sel':HS.sel[+b.dataset.k]=!HS.sel[+b.dataset.k];rerender();break;
    case 'net':HS.nets[b.dataset.k]=!HS.nets[b.dataset.k];rerender();break;
