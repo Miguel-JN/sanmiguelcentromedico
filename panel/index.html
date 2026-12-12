@@ -2091,7 +2091,7 @@ function vNotas(){let all=[];try{all=avAll()}catch(e){}const vig=all.filter(avVi
     <textarea class="x-ta" id="n_txt" style="min-height:90px" placeholder="Ej. Consulta $850. Lugares limitados. Traer estudios previos."></textarea>
     <div><button class="btn pri big" data-act="x-nsave">${ic('check')}Guardar nota</button></div>
    </div>
-   ${ok?`<div class="x-done"><b>✅ Listo. El asistente de WhatsApp ya lo sabe.</b><span class="muted" style="font-size:14px">“${esc(avFrase(ok))}”</span>
+   ${ok?`<div class="x-done"><b>✅ Nota guardada.</b><span class="muted" style="font-size:14px">“${esc(avFrase(ok))}”</span>
      <div class="x-acts" style="margin-top:14px"><button class="btn pri" data-act="x-n2pub" data-id="${ok.id}" data-f="Publicación">${ic('spark')}Crear publicación</button><button class="btn" data-act="x-n2pub" data-id="${ok.id}" data-f="Historia">${ic('spark')}Crear historia</button></div></div>`:''}
   </div>
   ${sin.length?`<div class="banner" style="margin-top:16px"><span class="dot"></span><span><b>Falta la próxima fecha de:</b> ${sin.map(esc).join(', ')}. El asistente dirá que está por confirmarse.</span></div>`:''}
