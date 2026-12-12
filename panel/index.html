@@ -2033,7 +2033,12 @@ function vPublicar(){const d=D();const rs=[...(d.redes||[])].sort((a,b)=>a.fecha
   const quick=[['now','Ahora'],['h9','Hoy 9:00 am',TODAY,'09:00'],['h16','Hoy 4:00 pm',TODAY,'16:00'],['m9','Mañana 9:00 am',ymd(addDays(today(),1)),'09:00'],['m16','Mañana 4:00 pm',ymd(addDays(today(),1)),'16:00']].filter(q=>!(q[2]===TODAY&&q[3]<=nowHM()));
   const media=PB.mediaUrl?(PB.mediaType.startsWith('video')?`<video src="${PB.mediaUrl}" muted playsinline loop autoplay></video>`:`<img src="${PB.mediaUrl}" alt="">`):'';
   const prevTxt=PB.texto||PB.idea||'Aquí se verá el texto de su publicación.';
-  return `<div class="x-status rv" style="--i:0">${['fb','ig','tt'].map(k=>`<span class="x-conn">${netIc(k,28)}<span>${NET[k].n}</span><em class="${k==='tt'&&!(window.TTST&&TTST.conectado)?'no':'p'}">${k==='tt'?(window.TTST&&TTST.conectado?(TTST.directo?'Conectado ✓':'Conectado · borrador'):'Por conectar'):'Conexión pendiente'}</em></span>`).join('')}</div>
+  return `<div class="x-status rv" style="--i:0">${['fb','ig','tt'].map(k=>{let cls,lbl;
+      if(k==='tt'){const c=window.TTST&&TTST.conectado;cls=c?'ok':'no';lbl=c?(TTST.directo?'Conectado ✓':'Conectado · borrador'):'Por conectar'}
+      else{/* Facebook e Instagram quedaron conectados en el servidor (12 dic). Si la ultima publicacion de esa red fallo, avisa. */
+        const last=[...(D().contenido||[])].filter(x=>(x.redes||[]).includes(k)&&(x.estado==='Publicada'||x.errorMsg)).sort((a,b)=>String(b.cuando||b.creado||'').localeCompare(String(a.cuando||a.creado||'')))[0];
+        const bad=last&&last.errorMsg&&!(last.hecho||{})[k];cls=bad?'p':'ok';lbl=bad?'Revisar ⚠':'Conectado ✓'}
+      return `<span class="x-conn">${netIc(k,28)}<span>${NET[k].n}</span><em class="${cls}">${lbl}</em></span>`}).join('')}</div>
   <div class="x-pub">
    <div class="glass x-card rv" style="--i:1">
     <div class="x-step"><i>1</i>¿Dónde se publica?</div>
