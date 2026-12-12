@@ -2811,7 +2811,7 @@ if(S.view==='publicar')render();
 .hs-prev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:560px){.hs-prev{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hs-slide{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:9/16;background:#04121a;border:2px solid var(--line-2)}
-.hs-slide canvas{width:100%;height:100%;display:block}
+.hs-slide canvas{width:100%;height:100%;display:block;cursor:zoom-in}
 .hs-slide.off{opacity:.35}
 .hs-slide .chk{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:8px;border:0;background:var(--accent);color:#04121a;font-weight:900;cursor:pointer}
 .hs-slide.off .chk{background:rgba(0,0,0,.6);color:#fff}
@@ -2956,7 +2956,7 @@ function vHist(){if(!HS.src){const fs=fuentes();const nuevo=fs.find(f=>f.id.star
    <div class="hs-card"><div class="x-step" style="margin-top:0"><i>4</i>Estilo</div>
     <div class="hs-styles">${Object.entries(ESTILOS).map(([k,n])=>`<button class="${HS.estilo===k?'on':''}" data-hs="estilo" data-k="${k}">${n}</button>`).join('')}</div>
     <div class="hs-prev" style="margin-top:14px">${[0,1,2,3].map(k=>`<div class="hs-slide ${HS.sel[k]?'':'off'}"><canvas id="hs-c${k}" width="${W}" height="${H}"></canvas><button class="chk" data-hs="sel" data-k="${k}" title="Incluir o quitar">${HS.sel[k]?'✓':''}</button></div>`).join('')}</div>
-    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Toca ✓ para quitar o poner cada historia. Suben en este orden.</p></div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Toca una historia para verla en grande. Con ✓ la quitas o la pones. Suben en este orden.</p></div>
    <div class="hs-card"><div class="x-step" style="margin-top:0"><i>5</i>¿Dónde y cuándo?</div>
     <div class="x-chips">${['fb','ig'].map(k=>`<button class="x-chip ${HS.nets[k]?'on':''}" data-hs="net" data-k="${k}">${window.__netIc?__netIc(k,20):''} Historia de ${k==='fb'?'Facebook':'Instagram'}</button>`).join('')}</div>
     <div class="x-chips" style="margin-top:10px">${[['now','Ahora'],['m9','Mañana 9:00 am']].map(([k,l])=>`<button class="x-chip ${HS.when===k?'on':''}" data-hs="when" data-k="${k}">${l}</button>`).join('')}</div>
@@ -3028,6 +3028,16 @@ document.addEventListener('change',e=>{if(e.target.id!=='hs-file')return;readT()
 document.addEventListener('input',e=>{if(!e.target.dataset||!e.target.dataset.ht)return;HS.t[e.target.dataset.ht]=e.target.value;clearTimeout(HS._d);HS._d=setTimeout(drawAll,250)});
 /* Notas → "Crear historia" abre Historias con esa nota */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="x-n2pub"][data-f="Historia"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();HS.tab='hist';HS.src='aviso:'+b.dataset.id;autoText();if(location.hash!=='#publicar')location.hash='publicar';else render()},true);
+/* ver en grande */
+function lightbox(k0){const ks=[0,1,2,3].filter(k=>HS.sel[k]);let i=Math.max(0,ks.indexOf(k0));let el=document.getElementById('hs-lb');if(!el){el=document.createElement('div');el.id='hs-lb';document.body.appendChild(el)}
+  const show=()=>{const cv=document.getElementById('hs-c'+ks[i]);const src=cv?cv.toDataURL('image/jpeg',.9):'';el.innerHTML=`<div style="position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;gap:18px;padding:16px" data-lb="x">
+    <button data-lb="p" style="width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px;cursor:pointer" ${i?'':'disabled'}>‹</button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div style="color:#fff;font:700 14px var(--font-body,sans-serif)">Historia ${i+1} de ${ks.length} · así se ve en el celular</div>
+    <div style="height:min(86vh,900px);aspect-ratio:9/16;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);border:6px solid #111;position:relative"><img src="${src}" style="width:100%;height:100%;display:block"><div style="position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px">${ks.map((_,j)=>`<i style="flex:1;height:3px;border-radius:3px;background:${j<=i?'#fff':'rgba(255,255,255,.35)'}"></i>`).join('')}</div></div>
+    <button data-lb="x" style="padding:10px 22px;border-radius:99px;border:0;background:#40d4e6;color:#04121a;font-weight:800;cursor:pointer">Cerrar</button></div>
+    <button data-lb="n" style="width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:26px;cursor:pointer" ${i<ks.length-1?'':'disabled'}>›</button></div>`};
+  el.onclick=e=>{const a=e.target.closest('[data-lb]');if(!a)return;if(a.dataset.lb==='p'&&i>0){i--;show()}else if(a.dataset.lb==='n'&&i<ks.length-1){i++;show()}else if(a.dataset.lb==='x'&&(e.target===a||a.tagName==='BUTTON'))el.innerHTML=''};show()}
+document.addEventListener('click',e=>{const c=e.target.closest('.hs-slide canvas');if(!c)return;lightbox(+c.id.replace('hs-c',''))});
 window.__hsDraw=drawAll;
 if(S.view==='publicar')render();
 })();
