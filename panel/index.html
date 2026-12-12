@@ -2239,9 +2239,11 @@ label.miss{color:#fca5a5!important}
 .y-ring .tx b{display:block;font-family:var(--font-serif);font-weight:500;font-size:22px;margin-bottom:4px}.y-ring .tx small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
 .y-pc2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .y-kan{max-width:100%}
+@media (min-width:961px){.app{grid-template-rows:minmax(0,1fr);height:100vh;height:100dvh}.main{min-height:0;overflow:hidden}.content{min-height:0}.side{max-height:calc(100dvh - 28px);overflow-y:auto}}
 .x-tile b.num{font-family:var(--font-display);font-size:30px;font-weight:800}
 @media (max-width:1100px){.y-ficha,.y-pubtop{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:960px){.y-pc2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:960px){.y-kan{display:flex;width:100%;max-width:calc(100vw - 32px);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.y-col{flex:0 0 78vw;scroll-snap-align:start}.btn.big{white-space:normal;text-align:center;line-height:1.25;height:auto;padding:12px 18px}.x-h{flex-wrap:wrap}}
 @media (max-width:620px){.y-form{grid-template-columns:1fr}.y-hero{flex-direction:column;align-items:flex-start}.y-hero h2{font-size:26px}.y-pend .tx b{font-size:18px}.y-kan{grid-template-columns:repeat(4,80vw)}.y-or>span{min-width:80px}}
 </style>
 <script id="v3js">
