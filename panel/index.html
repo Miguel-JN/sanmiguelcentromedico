@@ -2786,6 +2786,253 @@ if(S.view==='publicar')render();
 })();
 </script>
 
+<style id="v5css">
+.hs-tabs{display:flex;gap:8px;margin:0 0 18px;padding:6px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);width:max-content;max-width:100%}
+.hs-tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:800;font-size:15px;padding:10px 18px;border-radius:13px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.hs-tabs button.on{background:var(--accent);color:#04121a}
+.hs-tabs .bd{background:#ef4444;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+.hs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+@media(max-width:980px){.hs-grid{grid-template-columns:minmax(0,1fr)}}
+.hs-card{padding:18px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid var(--line);margin-bottom:16px}
+.hs-src{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;padding-right:4px}
+.hs-src button{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;cursor:pointer}
+.hs-src button.on{border-color:var(--accent);background:rgba(64,212,230,.12)}
+.hs-src button .e{font-size:22px}.hs-src button b{display:block;font-size:14px}.hs-src button small{display:block;color:var(--muted);font-size:12px}
+.hs-src button .tag2{margin-left:auto;flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(239,68,68,.16);color:#fca5a5}
+.hs-src button .tag2.ok{background:rgba(52,211,153,.14);color:#6ee7b7}
+.hs-photos{display:flex;gap:8px;flex-wrap:wrap}
+.hs-ph{position:relative;width:64px;height:110px;border-radius:12px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:#0b2230 center/cover}
+.hs-ph.on{border-color:var(--accent)}
+.hs-ph .rm{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer}
+.hs-add{width:64px;height:110px;border-radius:12px;border:2px dashed var(--line-2);display:grid;place-items:center;color:var(--muted);cursor:pointer;font-size:26px}
+.hs-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hs-styles button{padding:10px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.hs-styles button.on{border-color:var(--accent);background:rgba(64,212,230,.13)}
+.hs-prev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.hs-prev{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hs-slide{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:9/16;background:#04121a;border:2px solid var(--line-2)}
+.hs-slide canvas{width:100%;height:100%;display:block}
+.hs-slide.off{opacity:.35}
+.hs-slide .chk{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:8px;border:0;background:var(--accent);color:#04121a;font-weight:900;cursor:pointer}
+.hs-slide.off .chk{background:rgba(0,0,0,.6);color:#fff}
+.hs-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hs-f label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.hs-f .full{grid-column:1/-1}
+@media(max-width:560px){.hs-f{grid-template-columns:1fr}}
+.hs-list{display:flex;flex-direction:column;gap:12px}
+.hs-row{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line);flex-wrap:wrap}
+.hs-row .th{display:flex;gap:4px}.hs-row .th i{width:34px;height:60px;border-radius:7px;background:#0b2230 center/cover;display:block}
+.hs-row .bd2{flex:1;min-width:160px}.hs-row b{display:block;font-size:14px}.hs-row small{color:var(--muted);font-size:12px}
+</style>
+<script id="v5js">
+(function(){
+if(typeof RENDER==='undefined'||!RENDER.publicar)return;
+const W=1080,H=1920;
+const nowHM=()=>new Date().toTimeString().slice(0,5);
+const dayLabel=k=>{const n=Math.round((parse(k)-today())/864e5);return n===0?'Hoy':n===1?'Mañana':n===-1?'Ayer':fdateS(k)};
+const C={teal:'#40d4e6',gold:'#f2c879',ink:'#04121a',navy:'#0b2230',ivory:'#f6f1e7',white:'#f6fcfc',wa:'#25d366'};
+const F={sans:'"Plus Jakarta Sans",system-ui,sans-serif',serif:'Fraunces,Georgia,serif'};
+const SITE='https://sanmiguelcentromedico.vercel.app/img/';
+const STOCK=['fachada-frente.jpg','recepcion.jpg','consulta.jpg','fachada.jpg'].map(f=>({url:SITE+f,stock:true}));
+const ESTILOS={aviso:'Aviso',recuadro:'Recuadro',editorial:'Editorial',minimal:'Minimal',cine:'Cine',vidrio:'Vidrio'};
+const HS=window.HS={tab:'pub',src:'',estilo:'editorial',fotos:[],sel:[true,true,true,true],t:null,nets:{fb:true,ig:true},when:'now',fecha:TODAY,hora:'09:00',busy:false,ai:false,prog:''};
+const tel=()=>(S.cfg&&(S.cfg.whatsapp||S.cfg.telefono))||'712 434 2542';
+const MESC=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const TEMA_C={'Cardiología y medicina interna':'Cardiología','Horario de la clínica':'Horario','Aviso general':'Aviso'};
+const esc2=s=>esc(s);
+function hist(){return (D().contenido||[]).filter(x=>x.formato==='Historia')}
+function tieneHist(fuente){return hist().some(x=>x.fuente===fuente)}
+function fuentes(){const out=[];let av=[];try{av=avAll().filter(avVig).sort((a,b)=>a.fecha.localeCompare(b.fecha))}catch(e){}
+  av.forEach(a=>out.push({id:'aviso:'+a.id,e:'🩺',t:(TEMA_C[a.tema]||a.tema)+' · '+fdateS(a.fecha),s:a.texto||cap1(avCuando(a)),a}));
+  (D().servicios||[]).filter(s=>s.promo).forEach(s=>out.push({id:'svc:'+s.id,e:'🏷️',t:s.nombre,s:'Promoción'+(+s.precio?' · '+money(s.precio):''),s2:s}));
+  (D().servicios||[]).filter(s=>!s.promo&&s.web!==false).slice(0,30).forEach(s=>out.push({id:'svc:'+s.id,e:'⚕️',t:s.nombre,s:(+s.precio?money(s.precio)+' · ':'')+(s.horario||''),s2:s}));
+  out.push({id:'libre',e:'✍️',t:'Otra cosa (escribo yo)',s:'Clínica, equipo nuevo, horario, consejo de salud…'});
+  return out}
+function short(x,n){x=String(x||'').trim();if(x.length<=n)return x;const w=x.split(/\s+/);let o='';for(const k of w){if((o+' '+k).trim().length>n)break;o=(o+' '+k).trim()}return o}
+function precioDe(txt){const m=String(txt||'').match(/\$\s?[\d,.]+/);return m?m[0].replace(/\s/g,''):''}
+function autoText(){const f=fuentes().find(x=>x.id===HS.src);const t={kick:'San Miguel Centro Médico',titulo:'',sub:'',detalle:'',dato:'',datoSub:'',cierre:'Agenda por WhatsApp',fecha:null};
+  if(f&&f.a){const a=f.a;const q=(typeof AV_QUIEN!=='undefined'&&AV_QUIEN[a.tema])||'';t.kick=q?'Próxima visita':'Aviso';t.titulo=TEMA_C[a.tema]||a.tema;t.sub=cap1(avCuando(a));
+    const fr=String(a.texto||'').split(/[.\n]+/).map(s=>s.trim()).filter(Boolean);t.detalle=short(fr.find(x=>!/\$/.test(x))||(q?cap1(q)+' te atiende en Chapa de Mota':'En San Miguel Centro Médico'),60);
+    t.dato=precioDe(a.texto)||'Lugares limitados';t.datoSub=precioDe(a.texto)?'Consulta':'Aparta con tiempo';t.cierre='Aparta tu lugar';t.fecha=a.fecha}
+  else if(f&&f.s2){const s=f.s2;t.kick=s.promo?'Promoción':'Servicio';t.titulo=short(s.nombre,40);t.sub=short(s.horario||'Con previa cita',60);t.detalle=short(s.descripcion||'Atención cálida y profesional',70);
+    t.dato=+s.precio?money(s.precio):'Pregunta el precio';t.datoSub=+s.precio?(s.promo?'Precio especial':'Consulta'):'Te lo damos por WhatsApp';t.cierre='Agenda tu cita'}
+  else{t.titulo='San Miguel Centro Médico';t.sub='Todo lo que tu salud necesita, en un mismo lugar';t.detalle='Especialistas, laboratorio y farmacia';t.dato='Chapa de Mota';t.datoSub='Atrás de la iglesia';t.cierre='Agenda tu cita'}
+  HS.t=t}
+/* ---------- imágenes ---------- */
+const IMG={};
+function loadImg(u){if(IMG[u])return IMG[u];IMG[u]=new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});return IMG[u]}
+let LOGO=null;loadImg((S.cfg&&S.cfg.logo)||(typeof LOGO_DEFAULT!=='undefined'?LOGO_DEFAULT:'')).then(i=>LOGO=i);
+function cover(ctx,img,x,y,w,h,z,py){if(!img)return;const s=Math.max(w/img.width,h/img.height)*(z||1);const dw=img.width*s,dh=img.height*s;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)*(py??.5),dw,dh)}
+function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrap(ctx,text,maxW){const ws=String(text||'').split(/\s+/).filter(Boolean);const out=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(cur&&ctx.measureText(t).width>maxW){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out}
+function txt(ctx,text,o){if(!text)return o.y;ctx.save();ctx.font=`${o.w||800} ${o.size}px ${o.font||F.sans}`;ctx.fillStyle=o.color||C.white;ctx.textAlign=o.align||'center';ctx.textBaseline='alphabetic';
+  if(o.ls)try{ctx.letterSpacing=o.ls+'px'}catch(e){}
+  if(o.shadow!==false){ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=o.size*.3;ctx.shadowOffsetY=o.size*.05}
+  const t=o.upper?String(text).toUpperCase():String(text);let ls=wrap(ctx,t,o.maxW||900);
+  if(o.max){while(ls.length>o.max&&o.size>30){o.size=Math.round(o.size*.88);ctx.font=`${o.w||800} ${o.size}px ${o.font||F.sans}`;ls=wrap(ctx,t,o.maxW||900)}}const lh=o.size*(o.lh||1.1);let y=o.y;
+  if(o.anchor==='bottom')y-= (ls.length-1)*lh;
+  ls.forEach((l,i)=>ctx.fillText(l,o.x,y+i*lh));ctx.restore();return y+(ls.length-1)*lh}
+function logo(ctx,x,y,r,ring){ctx.save();ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0;
+  if(LOGO){const s=r*1.5/Math.max(LOGO.width,LOGO.height);ctx.drawImage(LOGO,x-LOGO.width*s/2,y-LOGO.height*s/2,LOGO.width*s,LOGO.height*s)}
+  if(ring){ctx.strokeStyle=ring;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r+12,0,7);ctx.stroke()}ctx.restore()}
+function grad(ctx,y0,y1,a0,a1,col){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(${col||'4,18,26'},${a0})`);g.addColorStop(1,`rgba(${col||'4,18,26'},${a1})`);ctx.fillStyle=g;ctx.fillRect(0,y0,W,y1-y0)}
+function waPill(ctx,x,y,w,label,col,tcol){ctx.save();rr(ctx,x-w/2,y-62,w,124,62);ctx.fillStyle=col||C.wa;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=30;ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=tcol||'#fff';ctx.font=`800 52px ${F.sans}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+2);ctx.restore()}
+function dateBadge(ctx,f,x,y,s){if(!f)return;const d=parse(f);ctx.save();ctx.translate(x,y);ctx.scale(s,s);rr(ctx,-130,-150,260,300,34);ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=30;ctx.fill();ctx.shadowBlur=0;
+  ctx.save();rr(ctx,-130,-150,260,300,34);ctx.clip();ctx.fillStyle=C.teal;ctx.fillRect(-130,-150,260,78);ctx.restore();ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font=`800 44px ${F.sans}`;ctx.fillText(MESC[d.getMonth()],0,-96);
+  ctx.font=`800 150px ${F.sans}`;ctx.fillText(String(d.getDate()),0,68);ctx.font=`700 34px ${F.sans}`;ctx.fillStyle='#0b6b78';ctx.fillText(cap1(DOWL[d.getDay()]),0,124);ctx.restore()}
+function tiny(img){const c=document.createElement('canvas');c.width=54;c.height=96;cover(c.getContext('2d'),img,0,0,54,96);return c}
+/* slide: 0 portada, 1 detalle, 2 dato, 3 cierre */
+function drawSlide(ctx,st,k,img,t,n){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=C.ink;ctx.fillRect(0,0,W,H);
+  const lines={0:[t.kick,t.titulo,t.sub],1:['',t.detalle,t.sub],2:['',t.dato,t.datoSub],3:['',t.cierre,'WhatsApp '+tel()]}[k];
+  const num=`0${k+1} / 0${n}`;const isEnd=k===3;
+  if(st==='aviso'){cover(ctx,img,0,0,W,H,1.02);grad(ctx,H*.35,H,0,.92);grad(ctx,0,320,.55,0);logo(ctx,W/2,200,70);
+    if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W-210,560,.9);
+    txt(ctx,lines[0],{x:W/2,y:H*.66,size:40,w:700,upper:true,ls:6,color:C.gold});
+    const y=txt(ctx,lines[1],{max:3,x:W/2,y:H*.66+110,size:k===2?150:112,w:800,upper:true,maxW:960,lh:1.02});
+    txt(ctx,lines[2],{x:W/2,y:y+90,size:46,w:600,maxW:900,color:'#d6f3f6'});
+    if(isEnd)waPill(ctx,W/2,H*.86,700,'Escríbenos 📲')}
+  else if(st==='recuadro'){ctx.fillStyle=C.ivory;ctx.fillRect(0,0,W,H);ctx.save();rr(ctx,60,60,W-120,H*.62,38);ctx.clip();cover(ctx,img,60,60,W-120,H*.62);ctx.restore();
+    logo(ctx,W/2,60+H*.62,72,C.ivory);txt(ctx,lines[0],{x:W/2,y:H*.62+190,size:34,w:800,upper:true,ls:5,color:'#0b6b78',shadow:false});
+    const y=txt(ctx,lines[1],{max:3,x:W/2,y:H*.62+290,size:k===2?120:84,w:800,maxW:900,color:C.navy,shadow:false,lh:1.05});
+    txt(ctx,lines[2],{x:W/2,y:y+80,size:42,w:600,maxW:880,color:'#3b5563',shadow:false});
+    if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W-200,300,.8);if(isEnd)waPill(ctx,W/2,H-150,680,'Escríbenos 📲')}
+  else if(st==='editorial'){cover(ctx,img,0,0,W,H,1.04,.4);grad(ctx,H*.4,H,0,.85);grad(ctx,0,300,.5,0);
+    txt(ctx,num,{x:W-80,y:110,size:30,w:600,align:'right',ls:4,color:'#e8f6f7'});logo(ctx,110,110,52);
+    txt(ctx,k===0?'San Miguel Centro Médico presenta':lines[0],{x:W/2,y:H*.62,size:32,w:600,upper:true,ls:7,color:'#e8f6f7'});
+    const y=txt(ctx,lines[1],{max:3,x:W/2,y:H*.62+130,size:k===2?140:118,w:500,font:F.serif,maxW:960,lh:1.05});
+    ctx.fillStyle=C.gold;ctx.fillRect(W/2-90,y+52,180,3);
+    txt(ctx,lines[2],{x:W/2,y:y+130,size:40,w:600,upper:true,ls:4,maxW:900,color:'#e8f6f7'});
+    if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W/2,H*.38,.85);
+    if(isEnd){ctx.save();rr(ctx,W/2-300,H*.88-50,600,100,50);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`700 40px ${F.sans}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Escríbenos por WhatsApp →',W/2,H*.88+2);ctx.restore()}}
+  else if(st==='minimal'){cover(ctx,img,0,0,W,H*.6);ctx.fillStyle=C.ivory;ctx.fillRect(0,H*.6,W,H*.4);logo(ctx,W-120,H*.6,64,C.ivory);
+    txt(ctx,lines[0]||num,{x:90,y:H*.6+130,size:32,w:800,upper:true,ls:5,align:'left',color:'#0b6b78',shadow:false});
+    const y=txt(ctx,lines[1],{max:3,x:90,y:H*.6+240,size:k===2?120:86,w:800,align:'left',maxW:880,color:C.navy,shadow:false,lh:1.05});
+    txt(ctx,lines[2],{x:90,y:y+80,size:40,w:500,align:'left',maxW:880,color:'#3b5563',shadow:false});
+    if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W-200,H*.6-230,.8);if(isEnd)waPill(ctx,W/2,H-130,700,'WhatsApp '+tel())}
+  else if(st==='cine'){cover(ctx,img,0,260,W,H-520,1.05);ctx.fillStyle='#000';ctx.fillRect(0,0,W,300);ctx.fillRect(0,H-560,W,560);grad(ctx,H-760,H-560,0,1,'0,0,0');
+    logo(ctx,W/2,150,58);txt(ctx,lines[0]||'San Miguel Centro Médico',{x:W/2,y:H-460,size:30,w:700,upper:true,ls:10,color:C.gold,shadow:false});
+    const y=txt(ctx,lines[1],{max:3,x:W/2,y:H-360,size:k===2?120:90,w:800,upper:true,ls:4,maxW:960,lh:1.05,shadow:false});
+    txt(ctx,lines[2],{x:W/2,y:y+80,size:38,w:500,maxW:900,color:'#cfd8dc',shadow:false});
+    if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W-190,520,.75)}
+  else{/* vidrio */cover(ctx,img,0,0,W,H,1.03);grad(ctx,H*.5,H,0,.55);logo(ctx,W/2,180,62);
+    const cy=H*.66,ch=isEnd?520:440;const tc=tiny(img);ctx.save();rr(ctx,70,cy,W-140,ch,46);ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(tc,0,0,W,H);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(4,18,26,.38)';ctx.fillRect(0,0,W,H);ctx.restore();
+    ctx.save();rr(ctx,70,cy,W-140,ch,46);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+    ctx.fillStyle=C.gold;ctx.beginPath();ctx.arc(130,cy+80,10,0,7);ctx.fill();
+    txt(ctx,lines[0]||(k===2?'Dato':'San Miguel'),{x:155,y:cy+92,size:32,w:800,upper:true,ls:4,align:'left',color:'#e8f6f7',shadow:false});
+    const y=txt(ctx,lines[1],{max:3,x:120,y:cy+210,size:k===2?110:74,w:800,align:'left',maxW:840,lh:1.05,shadow:false});
+    txt(ctx,lines[2],{x:120,y:y+74,size:38,w:600,align:'left',maxW:840,color:'#e8f6f7',shadow:false});
+    if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W-210,cy-200,.8);if(isEnd)waPill(ctx,W/2,cy+ch-90,620,'Escríbenos →',C.gold,C.ink)}}
+async function fotoDe(k){const arr=HS.fotos.length?HS.fotos:STOCK;const f=arr[k%arr.length];return loadImg(f.url)}
+async function drawAll(){const t=HS.t;if(!t)return;try{await Promise.all(['800 90px "Plus Jakarta Sans"','600 90px "Plus Jakarta Sans"','500 90px Fraunces'].map(f=>document.fonts.load(f)))}catch(e){}
+  const n=HS.sel.filter(Boolean).length||1;let j=0;
+  for(let k=0;k<4;k++){const cv=document.getElementById('hs-c'+k);if(!cv)continue;const img=await fotoDe(k);const ctx=cv.getContext('2d');drawSlide(ctx,HS.estilo,k,img,{...t},n);}}
+/* ---------- vista ---------- */
+function vHist(){if(!HS.src){const fs=fuentes();const nuevo=fs.find(f=>f.id.startsWith('aviso:')&&!tieneHist(f.id));HS.src=(nuevo||fs[0]).id}if(!HS.t)autoText();
+  const fs=fuentes();const t=HS.t;const live=S.mode==='live';const hs=hist();
+  const grupos={};hs.forEach(x=>{const g=x.grupo||x.id;(grupos[g]=grupos[g]||[]).push(x)});
+  const gl=Object.values(grupos).sort((a,b)=>(b[0].cuando||b[0].fecha||'').localeCompare(a[0].cuando||a[0].fecha||'')).slice(0,12);
+  const sinHist=fs.filter(f=>f.id.startsWith('aviso:')&&!tieneHist(f.id)).length;
+  return `<div class="hs-grid">
+  <div>
+   <div class="hs-card"><div class="x-step" style="margin-top:0"><i>1</i>¿De qué es la historia?</div>
+    ${sinHist?`<div class="banner" style="margin:0 0 10px"><span class="dot"></span><span><b>${sinHist} nota${sinHist>1?'s':''} nueva${sinHist>1?'s':''} sin historia.</b> Están marcadas en rojo.</span></div>`:''}
+    <div class="hs-src">${fs.map(f=>`<button class="${HS.src===f.id?'on':''}" data-hs="src" data-id="${esc2(f.id)}"><span class="e">${f.e}</span><span style="min-width:0"><b>${esc2(f.t)}</b><small>${esc2(short(f.s,70))}</small></span>${f.id!=='libre'?(tieneHist(f.id)?'<span class="tag2 ok">✓ ya tiene</span>':f.id.startsWith('aviso:')?'<span class="tag2">Nuevo</span>':''):''}</button>`).join('')}</div></div>
+   <div class="hs-card"><div class="x-step" style="margin-top:0"><i>2</i>Fotos</div>
+    <div class="hs-photos">${(HS.fotos.length?HS.fotos:STOCK).map((f,i)=>`<div class="hs-ph" style="background-image:url('${f.url}')">${HS.fotos.length?`<button class="rm" data-hs="rmfoto" data-i="${i}">✕</button>`:''}</div>`).join('')}
+     ${HS.fotos.length<4?`<label class="hs-add">＋<input type="file" id="hs-file" accept="image/*" multiple hidden></label>`:''}</div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">${HS.fotos.length?'Se usan en orden: una por historia.':'Por ahora usa fotos de la clínica. Toca ＋ para usar las tuyas (hasta 4).'}</p></div>
+   <div class="hs-card"><div class="x-step" style="margin-top:0"><i>3</i>Textos</div>
+    <div class="hs-f">
+     <label>Arriba (chiquito)<input class="x-in" data-ht="kick" value="${esc2(t.kick)}" maxlength="40"></label>
+     <label>Título<input class="x-in" data-ht="titulo" value="${esc2(t.titulo)}" maxlength="44"></label>
+     <label class="full">Subtítulo / fecha<input class="x-in" data-ht="sub" value="${esc2(t.sub)}" maxlength="80"></label>
+     <label class="full">Historia 2 · detalle<input class="x-in" data-ht="detalle" value="${esc2(t.detalle)}" maxlength="80"></label>
+     <label>Historia 3 · dato grande<input class="x-in" data-ht="dato" value="${esc2(t.dato)}" maxlength="24"></label>
+     <label>Debajo del dato<input class="x-in" data-ht="datoSub" value="${esc2(t.datoSub)}" maxlength="40"></label>
+     <label class="full">Historia 4 · cierre<input class="x-in" data-ht="cierre" value="${esc2(t.cierre)}" maxlength="40"></label></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-hs="ai" ${HS.ai?'disabled':''}>${ic('spark')}${HS.ai?'Escribiendo…':'Que Claude escriba los textos'}</button><button class="btn" data-hs="reset">Volver a llenar</button></div></div>
+  </div>
+  <div>
+   <div class="hs-card"><div class="x-step" style="margin-top:0"><i>4</i>Estilo</div>
+    <div class="hs-styles">${Object.entries(ESTILOS).map(([k,n])=>`<button class="${HS.estilo===k?'on':''}" data-hs="estilo" data-k="${k}">${n}</button>`).join('')}</div>
+    <div class="hs-prev" style="margin-top:14px">${[0,1,2,3].map(k=>`<div class="hs-slide ${HS.sel[k]?'':'off'}"><canvas id="hs-c${k}" width="${W}" height="${H}"></canvas><button class="chk" data-hs="sel" data-k="${k}" title="Incluir o quitar">${HS.sel[k]?'✓':''}</button></div>`).join('')}</div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Toca ✓ para quitar o poner cada historia. Suben en este orden.</p></div>
+   <div class="hs-card"><div class="x-step" style="margin-top:0"><i>5</i>¿Dónde y cuándo?</div>
+    <div class="x-chips">${['fb','ig'].map(k=>`<button class="x-chip ${HS.nets[k]?'on':''}" data-hs="net" data-k="${k}">${window.__netIc?__netIc(k,20):''} Historia de ${k==='fb'?'Facebook':'Instagram'}</button>`).join('')}</div>
+    <div class="x-chips" style="margin-top:10px">${[['now','Ahora'],['m9','Mañana 9:00 am']].map(([k,l])=>`<button class="x-chip ${HS.when===k?'on':''}" data-hs="when" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="x-row" style="margin-top:10px"><label>Otro día<input type="date" class="x-in" id="hs-fecha" min="${TODAY}" value="${HS.when==='at'?HS.fecha:''}"></label><label>Hora<input type="time" class="x-in" id="hs-hora" value="${HS.when==='at'?HS.hora:''}"></label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn pri big" style="flex:1;justify-content:center" data-hs="pub" ${HS.busy||!(HS.nets.fb||HS.nets.ig)?'disabled':''}>${ic('send')}${HS.busy?esc2(HS.prog||'Subiendo…'):(HS.when==='now'?'Publicar':'Programar')+' '+HS.sel.filter(Boolean).length+' historia'+(HS.sel.filter(Boolean).length>1?'s':'')}</button><button class="btn" data-hs="dl">${ic('download')}Descargar</button></div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">${live?'El servidor las sube solas a la historia de Facebook y de Instagram y pone la palomita ✓ en cada red (revisa cada 5 minutos). Las historias duran 24 horas.':'Activa este equipo para publicar.'}</p></div>
+  </div></div>
+  <div class="glass x-card rv" style="--i:3;margin-top:4px"><div class="x-h"><h3>Mis historias</h3><span class="sp"></span><span class="muted" style="font-size:12.5px">Toca una palomita para marcarla a mano</span></div>
+   <div class="hs-list">${gl.length?gl.map(g=>{const x=g[0];const thumbs=g.map(y=>y.url?`<i style="background-image:url('${esc2(y.thumb||y.url)}')"></i>`:'').join('');
+     const nets=['fb','ig'].filter(k=>(x.redes||[]).includes(k));const ok=k=>g.every(y=>(y.hecho||{})[k]);const err=g.map(y=>y.errorMsg).find(Boolean);
+     return `<div class="hs-row"><div class="th">${thumbs}</div><div class="bd2"><b>${esc2(x.titulo||x.tema||'Historia')}</b><small>${g.length} historia${g.length>1?'s':''} · ${esc2(x.cuando?dayLabel(x.cuando.slice(0,10))+' · '+h12(x.cuando.slice(11,16)):fdateS(x.fecha||TODAY))}</small>${err&&x.estado!=='Publicada'?`<div style="color:#fca5a5;font-size:12px">⚠ ${esc2(err)}</div>`:''}</div>
+      <div class="x-ticks" style="margin:0">${nets.map(k=>`<button class="x-tk ${ok(k)?'ok':'pend'}" data-hs="tick" data-g="${esc2(x.grupo||x.id)}" data-k="${k}" title="${k==='fb'?'Facebook':'Instagram'}">${window.__netIc?__netIc(k,28):k}<span class="mk">${ok(k)?ic('check'):''}</span><small>${ok(k)?'Listo':'Falta'}</small></button>`).join('')}</div>
+      <button class="btn icon ghost" data-hs="delg" data-g="${esc2(x.grupo||x.id)}" aria-label="Borrar">${ic('trash')}</button></div>`}).join(''):'<div class="x-empty"><div class="em">⏱️</div><b>Aún no hay historias</b></div>'}</div></div>`}
+const _pub=RENDER.publicar;
+RENDER.publicar=()=>{const n=fuentes().filter(f=>f.id.startsWith('aviso:')&&!tieneHist(f.id)).length;
+  const tabs=`<div class="hs-tabs rv" style="--i:0"><button class="${HS.tab==='pub'?'on':''}" data-hs="tab" data-k="pub">📝 Publicaciones</button><button class="${HS.tab==='hist'?'on':''}" data-hs="tab" data-k="hist">⏱️ Historias${n?`<span class="bd">${n}</span>`:''}</button></div>`;
+  if(HS.tab==='hist'){setTimeout(drawAll,0);return tabs+vHist()}return tabs+_pub()};
+/* ---------- acciones ---------- */
+function readT(){document.querySelectorAll('[data-ht]').forEach(i=>{if(HS.t)HS.t[i.dataset.ht]=i.value})}
+function rerender(){readT();render()}
+function hkey(){try{return localStorage.getItem('smcm-agenda-key')||''}catch(e){return ''}}
+async function aiTexts(){readT();const f=fuentes().find(x=>x.id===HS.src);const base=f&&f.a?avFrase(f.a):f&&f.s2?`${f.s2.nombre}. ${f.s2.descripcion||''} ${+f.s2.precio?'Precio '+money(f.s2.precio):''} ${f.s2.horario||''}`:(HS.t.titulo+'. '+HS.t.detalle);
+  const key=hkey();if(!key||S.mode!=='live'){toast('Activa este equipo para usar a Claude.',true);return}
+  HS.ai=true;rerender();
+  const nota=`Escribe textos MUY cortos para 4 historias de Instagram de ${S.cfg.clinica||'San Miguel Centro Médico'} (Chapa de Mota). Responde SOLO estas líneas, sin emojis ni hashtags:\nARRIBA: (2 a 3 palabras)\nTITULO: (máx 4 palabras)\nSUBTITULO: (máx 9 palabras; si hay fecha, ponla)\nDETALLE: (máx 10 palabras)\nDATO: (máx 3 palabras: precio o dato fuerte)\nDEBAJO: (máx 5 palabras)\nCIERRE: (máx 4 palabras, invita a escribir por WhatsApp)\nTema: ${base}`;
+  try{const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'idea',key,tema:'Historia',nota,autor:'Historias'})});const j=await r.json();
+    if(j.ok&&j.o){const s=String(j.o.texto||'')+'\n'+String(j.o.titulo||'');const g=k=>{const m=s.match(new RegExp(k+'\\s*:\\s*(.+)','i'));return m?m[1].replace(/[*_#"“”]/g,'').trim():''};
+      const v={kick:g('ARRIBA'),titulo:g('T[IÍ]TULO'),sub:g('SUBT[IÍ]TULO'),detalle:g('DETALLE'),dato:g('DATO'),datoSub:g('DEBAJO'),cierre:g('CIERRE')};
+      Object.keys(v).forEach(k=>{if(v[k])HS.t[k]=v[k]});toast('Claude escribió los textos ✨');
+      if(j.id){try{LIVE.contenido.push({id:j.id,...j.o});await remove('contenido',j.id)}catch(e){}}}
+    else toast('No se pudo: quedan los textos de antes.',true)}catch(e){toast('Sin conexión con Claude.',true)}
+  HS.ai=false;rerender()}
+function canvasBlob(k){return new Promise(r=>{const cv=document.getElementById('hs-c'+k);if(!cv)return r(null);try{cv.toBlob(b=>r(b),'image/jpeg',.9)}catch(e){r(null)}})}
+async function publicar(){readT();const key=hkey();if(!key||S.mode!=='live'){toast('Este equipo no está activado para publicar.',true);return}
+  const fi=document.getElementById('hs-fecha'),hi=document.getElementById('hs-hora');if(fi&&fi.value){HS.when='at';HS.fecha=fi.value;HS.hora=(hi&&hi.value)||'09:00'}
+  const redes=['fb','ig'].filter(k=>HS.nets[k]);const ks=[0,1,2,3].filter(k=>HS.sel[k]);if(!ks.length){toast('Elige al menos una historia.',true);return}
+  await drawAll();
+  const base=HS.when==='now'?`${TODAY} ${nowHM()}`:HS.when==='m9'?`${ymd(addDays(today(),1))} 09:00`:`${HS.fecha} ${HS.hora}`;
+  const grupo='h'+uid();const f=fuentes().find(x=>x.id===HS.src);HS.busy=true;
+  let n=0;for(const k of ks){n++;HS.prog=`Subiendo ${n} de ${ks.length}…`;render();
+    const blob=await canvasBlob(k);if(!blob){toast('No se pudo crear la imagen '+n+'. Usa fotos propias (＋).',true);break}
+    const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+    try{const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'upload',key,name:`historia-${grupo}-${n}.jpg`,mime:'image/jpeg',data,tema:'Historia',nota:HS.t.titulo,autor:'Historias'})});const j=await r.json();
+      if(!j.ok){toast('No se pudo subir la historia '+n,true);continue}
+      const o=j.o||{};const url=o.url||j.url;if(j.id){LIVE.contenido.push({id:j.id,...o});try{await remove('contenido',j.id)}catch(e){}}
+      await save('contenido',{id:uid(),fecha:TODAY,hora:nowHM(),tema:'Historia',titulo:HS.t.titulo,texto:'',formato:'Historia',tipo:'Foto',url,redes,cuando:base,estado:HS.when==='now'?'Lista para publicar':'Programada',grupo,orden:n,fuente:f&&f.id!=='libre'?f.id:'',estilo:HS.estilo})}
+    catch(e){toast('Sin conexión al subir la historia '+n,true)}}
+  HS.busy=false;HS.prog='';render();toast(HS.when==='now'?'✓ Listo: en unos minutos salen en '+redes.map(k=>k==='fb'?'Facebook':'Instagram').join(' e ')+'.':'✓ Programadas.')}
+async function descargar(){await drawAll();for(const k of [0,1,2,3].filter(k=>HS.sel[k])){const b=await canvasBlob(k);if(!b)continue;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`historia-${k+1}.jpg`;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!b)return;const a=b.dataset.hs;
+  if(a!=='tab')readT();
+  switch(a){
+   case 'tab':HS.tab=b.dataset.k;render();break;
+   case 'src':HS.src=b.dataset.id;autoText();render();break;
+   case 'estilo':HS.estilo=b.dataset.k;rerender();break;
+   case 'sel':HS.sel[+b.dataset.k]=!HS.sel[+b.dataset.k];rerender();break;
+   case 'net':HS.nets[b.dataset.k]=!HS.nets[b.dataset.k];rerender();break;
+   case 'when':HS.when=b.dataset.k;rerender();break;
+   case 'reset':autoText();render();break;
+   case 'ai':aiTexts();break;
+   case 'rmfoto':{const f=HS.fotos.splice(+b.dataset.i,1)[0];if(f&&f.url.startsWith('blob:'))URL.revokeObjectURL(f.url);rerender();break}
+   case 'pub':publicar();break;
+   case 'dl':descargar();break;
+   case 'tick':{const g=(D().contenido||[]).filter(x=>(x.grupo||x.id)===b.dataset.g);const k=b.dataset.k;const all=g.every(x=>(x.hecho||{})[k]);
+     g.forEach(x=>{const h={...(x.hecho||{})};if(all)delete h[k];else h[k]=TODAY+' '+nowHM();const done=(x.redes||[]).every(n=>h[n]);save('contenido',{...x,hecho:h,estado:done?'Publicada':x.estado==='Publicada'?'Lista para publicar':x.estado,pubFecha:done?TODAY:x.pubFecha})});break}
+   case 'delg':{if(!confirm('¿Borrar estas historias de la lista? (No las quita de Facebook ni de Instagram)'))return;(D().contenido||[]).filter(x=>(x.grupo||x.id)===b.dataset.g).forEach(x=>remove('contenido',x.id));break}
+  }});
+document.addEventListener('change',e=>{if(e.target.id!=='hs-file')return;readT();for(const f of [...e.target.files].slice(0,4-HS.fotos.length)){if(!/^image/.test(f.type))continue;HS.fotos.push({url:URL.createObjectURL(f)})}render()});
+document.addEventListener('input',e=>{if(!e.target.dataset||!e.target.dataset.ht)return;HS.t[e.target.dataset.ht]=e.target.value;clearTimeout(HS._d);HS._d=setTimeout(drawAll,250)});
+/* Notas → "Crear historia" abre Historias con esa nota */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="x-n2pub"][data-f="Historia"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();HS.tab='hist';HS.src='aviso:'+b.dataset.id;autoText();if(location.hash!=='#publicar')location.hash='publicar';else render()},true);
+window.__hsDraw=drawAll;
+if(S.view==='publicar')render();
+})();
+</script>
+
 <style>
 #instBtn{position:fixed;right:18px;bottom:86px;z-index:60;display:none;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;border:0;font:700 16px Manrope,sans-serif;color:#06232f;background:linear-gradient(90deg,#40d4e6,#8fe9f2);box-shadow:0 14px 34px rgba(64,212,230,.35);cursor:pointer}
 @media(min-width:900px){#instBtn{bottom:24px}}
