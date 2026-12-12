@@ -1910,7 +1910,7 @@ window.renderTop=function(){const v=VIEWS[S.view]||VIEWS.bienvenida;const showP=
   <button class="btn pend" data-act="x-pend" title="Pendientes">${ic('bell')}<span class="hide-s">Pendientes</span>${n?`<span class="cnt">${n}</span>`:''}</button>
   <div class="dd" id="dd"><button class="btn pri" data-act="dd" aria-haspopup="true">${ic('plus')}<span class="hide-s">Nuevo</span></button><div class="dd-menu glass">
   <button data-act="new-cita">${ic('cal')}Cita</button><button data-act="x-go" data-v="publicar">${ic('send')}Publicación</button><button data-act="x-go" data-v="notas">${ic('note')}Nota</button><button data-act="new-venta">${ic('cash')}Cobro</button><button data-act="new-gasto">${ic('receipt')}Gasto</button><button data-act="new-pac">${ic('users')}Paciente</button></div></div>`};
-function instOK(){const b=document.getElementById('instBtn');return !!(b&&b.classList.contains('show'))}
+function instOK(){return !(matchMedia('(display-mode: standalone)').matches||navigator.standalone)}
 
 /* ---------- pendientes ---------- */
 const SVC_TEMA={cardiologia:'Cardiología y medicina interna','medicina-interna':'Cardiología y medicina interna',pediatria:'Pediatría',traumatologia:'Traumatología',quirofisico:'Quiropráctico'};
