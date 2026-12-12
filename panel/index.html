@@ -2758,7 +2758,7 @@ function ttBar(){if(S.mode!=='live')return '';const n=TTST.nombre?` (${esc(TTST.
   if(TTST.loaded&&!TTST.configurado)return `<div class="vw-tt rv" style="--i:0;flex-wrap:wrap">${tt}<span><b>TikTok: pega las 2 claves de la app</b><small>En developers.tiktok.com → San Miguel Publica → <b>Sandbox</b> → Credentials: toca el ojito 👁, copia cada clave y pégala aquí. Se guardan directo en el servidor de la clínica.</small></span>
    <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%"><input class="x-in" id="tt-ck" placeholder="Client key" autocomplete="off" style="flex:1;min-width:180px"><input class="x-in" id="tt-cs" type="password" placeholder="Client secret" autocomplete="new-password" style="flex:1;min-width:180px"><button class="btn pri" data-vw="ttkeys" ${TTST.busy?'disabled':''}>Guardar claves</button></div></div>`;
   return `<div class="vw-tt rv" style="--i:0">${tt}<span><b>TikTok por conectar</b><small>${TTST.configurado?'Toca el botón, entra con la cuenta de TikTok de la clínica (san.miguel.cm) y acepta.':'Revisando…'}</small></span>${TTST.configurado?`<button class="btn pri" data-vw="ttcon" ${TTST.busy?'disabled':''}>Conectar TikTok</button>`:''}</div>`}
-const _pub=RENDER.publicar;RENDER.publicar=()=>vwCta()+ttBar()+_pub();
+const _pub=RENDER.publicar;RENDER.publicar=()=>{if(!TTST.loaded&&!TTST.req&&S.mode==='live'){TTST.req=1;setTimeout(ttEstado,0)}return vwCta()+ttBar()+_pub()};
 setTimeout(ttEstado,800);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!b)return;const a=b.dataset.vw;
   if(a==='open'){autofill(false);vwRender();return}
