@@ -1821,6 +1821,38 @@ Farmacia: lunes a domingo, 7:00 am a 9:00 pm</span>
 })();
 </script>
 
-<script>(function(){var d=new Date();if(d>=new Date(2026,11,6)){document.querySelectorAll(".cardio-f").forEach(function(e){e.textContent="pregunta la fecha";});}})();</script>
+<script>
+/* Datos en vivo desde la app de la clínica: precios, fechas de especialistas y aviso de arriba */
+(function(){
+  var URL='https://script.google.com/macros/s/AKfycbwI2vy7N_wwHTRxeho9m2YNPtQ0vBs2t7xzvWTqUVUJ2xNnWzhQzrxYA4UxGFoWvbdx/exec?action=publico';
+  var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function fd(iso){var d=new Date(iso+'T12:00:00');return d.getDate()+' de '+MES[d.getMonth()];}
+  function money(n){return '$'+Number(n).toLocaleString('en-US');}
+  function setCardio(t){document.querySelectorAll('.cardio-f').forEach(function(e){e.textContent=t;});}
+  if(new Date()>=new Date(2026,11,6))setCardio('pregunta la fecha');
+  var MAP={'Ginecología':'ginecologia','Consulta general':'medicina-general','Pediatría':'pediatria','Cardiología':'cardiologia','Traumatología':'traumatologia','Fisioterapia':'terapia-fisica','Quiropráctico':'quirofisico','Nutrición':'nutricion','Psicología':'psicoterapia','Odontología':'dental'};
+  var NOM={'Cardiología y medicina interna':'Medicina interna y cardiología'};
+  function find(A,re){for(var i=0;i<A.length;i++)if(re.test(A[i].tema))return A[i];return null;}
+  fetch(URL).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok)return;
+    var S={};(j.servicios||[]).forEach(function(s){S[s.id]=s;});
+    document.querySelectorAll('.prices-card li.pr').forEach(function(li){
+      var n=li.querySelector('.pr-n'),p=li.querySelector('.pr-p');if(!n||!p)return;
+      var s=S[MAP[(n.childNodes[0]||n).textContent.trim()]];if(s&&s.precio)p.textContent=money(s.precio);
+    });
+    var A=j.avisos||[];
+    var c=find(A,/Cardio/);setCardio(c?fd(c.fecha):'pregunta la fecha');
+    document.querySelectorAll('.visit').forEach(function(v){
+      var k=v.querySelector('.visit-k'),n=v.querySelector('.visit-n');if(!k||!n)return;
+      var a=/Pediatr/.test(k.textContent)?find(A,/Pediatr/):/Trauma/.test(k.textContent)?find(A,/Traumato/):null;
+      if(a)n.textContent='Próxima: '+fd(a.fecha);
+    });
+    var e=find(A,/Traumato|Cardio|Pediatr|Ultrason|Ginecol|Quiropr|Psicolog|Terapia/),bar=document.querySelector('.announce');
+    if(bar&&e){var nm=NOM[e.tema]||e.tema,t=bar.querySelectorAll('span')[1];
+      if(t)t.innerHTML='<b>'+nm+'</b> · Próxima visita: <b>'+fd(e.fecha)+'</b>'+(e.hIni?' · '+e.hIni+(e.hFin?' a '+e.hFin:''):'')+' · Cupo limitado';
+      bar.href='https://wa.me/527124342542?text='+encodeURIComponent('Hola 😊 Quiero apartar mi lugar con '+nm+' el '+fd(e.fecha)+'.');}
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
