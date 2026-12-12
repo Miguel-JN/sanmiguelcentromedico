@@ -2755,7 +2755,9 @@ async function ttEstado(){const key=ttKey();if(!key||S.mode!=='live')return;try{
 function ttBar(){if(S.mode!=='live')return '';const n=TTST.nombre?` (${esc(TTST.nombre)})`:'';
   const tt=window.__netIc?__netIc('tt',30):'🎵';
   if(TTST.conectado)return `<div class="vw-tt rv" style="--i:0">${tt}<span><b>TikTok conectado${n}</b><small>${TTST.directo?'Los videos que marques con TikTok se publican solos.':'Mientras TikTok aprueba la app, los videos llegan como <b>borrador</b> a las notificaciones de TikTok: ábrelo en el celular y toca Publicar.'}</small></span></div>`;
-  return `<div class="vw-tt rv" style="--i:0">${tt}<span><b>TikTok por conectar</b><small>${TTST.configurado?'Toca el botón, entra con la cuenta de TikTok de la clínica y acepta.':TTST.loaded?'Falta terminar la app de TikTok para desarrolladores.':'Revisando…'}</small></span>${TTST.configurado?`<button class="btn pri" data-vw="ttcon" ${TTST.busy?'disabled':''}>Conectar TikTok</button>`:''}</div>`}
+  if(TTST.loaded&&!TTST.configurado)return `<div class="vw-tt rv" style="--i:0;flex-wrap:wrap">${tt}<span><b>TikTok: pega las 2 claves de la app</b><small>En developers.tiktok.com → San Miguel Publica → <b>Sandbox</b> → Credentials: toca el ojito 👁, copia cada clave y pégala aquí. Se guardan directo en el servidor de la clínica.</small></span>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%"><input class="x-in" id="tt-ck" placeholder="Client key" autocomplete="off" style="flex:1;min-width:180px"><input class="x-in" id="tt-cs" type="password" placeholder="Client secret" autocomplete="new-password" style="flex:1;min-width:180px"><button class="btn pri" data-vw="ttkeys" ${TTST.busy?'disabled':''}>Guardar claves</button></div></div>`;
+  return `<div class="vw-tt rv" style="--i:0">${tt}<span><b>TikTok por conectar</b><small>${TTST.configurado?'Toca el botón, entra con la cuenta de TikTok de la clínica (san.miguel.cm) y acepta.':'Revisando…'}</small></span>${TTST.configurado?`<button class="btn pri" data-vw="ttcon" ${TTST.busy?'disabled':''}>Conectar TikTok</button>`:''}</div>`}
 const _pub=RENDER.publicar;RENDER.publicar=()=>vwCta()+ttBar()+_pub();
 setTimeout(ttEstado,800);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!b)return;const a=b.dataset.vw;
@@ -2770,6 +2772,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!
    case 'make':make();break;
    case 'cancel':if(RUN){RUN.stop=true;RUN.why='Cancelaste el video.'}break;
    case 'use':useVideo();break;
+   case 'ttkeys':(async()=>{const ck=(document.getElementById('tt-ck')||{}).value||'',cs=(document.getElementById('tt-cs')||{}).value||'';if(!ck.trim()||!cs.trim()){toast('Pega las 2 claves.',true);return}TTST.busy=true;render();try{const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'tiktok',accion:'claves',key:ttKey(),clientKey:ck,clientSecret:cs})});const j=await r.json();if(j.ok){toast('Claves guardadas ✓ Ahora toca Conectar TikTok.');TTST.configurado=true;TTST.conectado=false}else toast(j.error||'No se pudieron guardar.',true)}catch(e){toast('Sin conexión con el servidor.',true)}TTST.busy=false;render()})();break;
    case 'ttcon':(async()=>{TTST.busy=true;render();try{const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'tiktok',accion:'url',key:ttKey()})});const j=await r.json();if(j.ok&&j.url){location.href=j.url;return}toast(j.error||'No se pudo abrir TikTok.',true)}catch(e){toast('Sin conexión con el servidor.',true)}TTST.busy=false;render()})();break}});
 document.addEventListener('change',e=>{if(e.target.id==='vw-file'){vwRead();addFiles([...(e.target.files||[])])}
   const c=e.target.dataset&&e.target.dataset.vwc;if(c){VW[c]=e.target.checked}});
