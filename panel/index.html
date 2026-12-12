@@ -1119,15 +1119,30 @@ function vAjustes(){const c=S.cfg;const p=Math.round(pct1()*100);
   </div></div>`}
 
 
-/* ================= Recordatorios (gratis: un toque por WhatsApp) ================= */
+/* ================= Recordatorios (SMS desde el celular de la clínica, 712) ================= */
 const CLINIC_WA_DIR='atrás de la iglesia, a un lado del Centro de Salud';
 function firstName(n){const w=String(n||'').trim().split(/\s+/)[0]||'';return w&&!/^paciente$/i.test(w)?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():''}
 function h12(h){if(!/^\d\d:\d\d$/.test(h||''))return '';let[H,M]=h.split(':').map(Number);const ap=H>=12?'pm':'am';H=H%12||12;return `${H}:${String(M).padStart(2,'0')} ${ap}`}
 function svcName(id){const s=byId('servicios',id);return s?s.nombre.replace(/^Consulta (de |médica )?/i,'consulta de ').replace(/consulta de general/i,'consulta general'):'cita'}
-function recText(c,k){const p=byId('pacientes',c.pacienteId)||{};const n=firstName(p.nombre);const d=parse(c.fecha);const hr=h12(c.hora);const sv0=svcName(c.servicioId);const sv=sv0.charAt(0).toLowerCase()+sv0.slice(1);
-  if(k==='dia')return `Hola${n?', '+n:''} 😊 Le escribimos de San Miguel Centro Médico para recordarle su ${sv} mañana ${DOWL[d.getDay()]} ${d.getDate()} de ${MESL[d.getMonth()]}${hr?' a las '+hr:''}.\n\n📍 Estamos ${CLINIC_WA_DIR}.\n\nSi necesita cambiar el horario, con gusto le acomodamos otro. ¡Le esperamos! 🩺`;
+/* SMS sin acentos ni emojis (GSM-7): asi cabe en 1 solo SMS (160 caracteres) y cuesta menos. Sin especialidad: el SMS se ve en la pantalla bloqueada. */
+const CLINIC_WA_NUM='527124342542';
+function smsPlain(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,m=>m==='\u0303'?m:'').normalize('NFC').replace(/[^\x20-\x7EñÑ\n]/g,'').replace(/[ \t]+/g,' ').trim()}
+function recText(c,k){const p=byId('pacientes',c.pacienteId)||{};const n=smsPlain(firstName(p.nombre));const d=parse(c.fecha);const hr=h12(c.hora);
+  const conf=`wa.me/${CLINIC_WA_NUM}?text=Confirmo`;
+  let t;
+  if(k==='dia')t=`Hola${n?' '+n:''}, le recordamos su cita en San Miguel Centro Medico mañana ${DOWL[d.getDay()]} ${d.getDate()}${hr?' a las '+hr:''}. Confirme por WhatsApp: ${conf}`;
+  else t=`Hola${n?' '+n:''}, hoy le esperamos${hr?' a las '+hr:''} en San Miguel Centro Medico, atras de la iglesia. Confirme por WhatsApp: ${conf}`;
+  return smsPlain(t)}
+/* Texto para WhatsApp (sale del 712 por la plataforma, gratis si el paciente escribio en las ultimas 24 h) */
+function recTextWA(c,k){const p=byId('pacientes',c.pacienteId)||{};const n=firstName(p.nombre);const d=parse(c.fecha);const hr=h12(c.hora);const sv0=svcName(c.servicioId);const sv=sv0.charAt(0).toLowerCase()+sv0.slice(1);
+  if(k==='dia')return `Hola${n?', '+n:''} 😊 Le escribimos de San Miguel Centro Médico para recordarle su ${sv} mañana ${DOWL[d.getDay()]} ${d.getDate()} de ${MESL[d.getMonth()]}${hr?' a las '+hr:''}.\n\n📍 Estamos ${CLINIC_WA_DIR}.\n\nPor favor responda *Confirmo* para asegurar su lugar. Si necesita cambiar el horario, con gusto le acomodamos otro. ¡Le esperamos! 🩺`;
   return `Buenos días${n?', '+n:''} ☀️ Hoy le esperamos${hr?' a las '+hr:''} para su ${sv} en San Miguel Centro Médico.\n\nLe sugerimos llegar 10 minutos antes. Cualquier duda, aquí estamos para servirle 💙`}
-function recLink(c,k){const p=byId('pacientes',c.pacienteId)||{};const t=String(p.telefono||'').replace(/\D/g,'').slice(-10);return `https://wa.me/${t.length===10?'52'+t:''}?text=${encodeURIComponent(recText(c,k))}`}
+/* Chat de WhatsApp de este paciente en la plataforma (si existe) */
+function recChat(c){const t=recTel(c).slice(-10);if(!t)return null;return (CV.chats||[]).find(x=>String(x.phone||'').replace(/\D/g,'').slice(-10)===t)||null}
+function recTel(c){const p=byId('pacientes',c.pacienteId)||{};const t=String(p.telefono||'').replace(/\D/g,'').slice(-10);return t.length===10?'+52'+t:''}
+function isPhoneDev(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')}
+function recLink(c,k){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');return `sms:${recTel(c)}${ios?'&':'?'}body=${encodeURIComponent(recText(c,k))}`}
+function callLink(c){const t=recTel(c);return t?`tel:${t}`:''}
 function recLists(){const d=D();const man=ymd(addDays(today(),1));const ok=c=>c.estado!=='Cancelada'&&c.estado!=='Atendida'&&c.estado!=='No asistió';
   const by=(a,b)=>(a.hora||'99').localeCompare(b.hora||'99');
   return {hoy:d.citas.filter(c=>c.fecha===TODAY&&ok(c)).sort(by),man:d.citas.filter(c=>c.fecha===man&&ok(c)).sort(by)}}
@@ -1137,7 +1152,7 @@ function recRow(c,k){const p=byId('pacientes',c.pacienteId)||{};const sent=k==='
     <div class="who" style="gap:12px">${avatar(p.nombre||'?')}<div style="min-width:0;flex:1"><b>${esc(p.nombre||'Paciente')}</b><small>${c.hora?h12(c.hora):'Hora por confirmar'} · ${esc(byId('servicios',c.servicioId)?.nombre||'Cita')} · ${esc(p.telefono||'sin teléfono')}</small></div>
     ${c.estado==='Confirmada'?'<span class="pill" style="--c:#34d399">Confirmada</span>':`<button class="btn sm ghost" data-act="rec-conf" data-id="${c.id}">${ic('check')}Confirmó</button>`}</div>
     <div class="muted" style="white-space:pre-wrap;font-size:13px;margin:10px 0 12px;line-height:1.45">${esc(recText(c,k))}</div>
-    ${tel.length>=10?(sent?`<span class="muted" style="font-size:12px">Enviado ✓</span> <button class="btn sm ghost" data-act="rec-undo" data-k="${k}" data-id="${c.id}">Deshacer</button> <button class="btn sm" data-act="rec-send" data-k="${k}" data-id="${c.id}">${ic('wa')}Enviar otra vez</button>`:`<button class="btn sm pri" data-act="rec-send" data-k="${k}" data-id="${c.id}">${ic('wa')}Enviar por WhatsApp</button>`):`<span class="muted" style="font-size:12px">Falta el teléfono del paciente: agréguelo en Pacientes.</span>`}
+    ${tel.length>=10?(sent?`<span class="muted" style="font-size:12px">Enviado ✓ ${c.recVia==='wa'?'por WhatsApp':c.recVia==='sms'?'por SMS':''}</span> <button class="btn sm ghost" data-act="rec-undo" data-k="${k}" data-id="${c.id}">Deshacer</button> <button class="btn sm" data-act="rec-send" data-k="${k}" data-id="${c.id}">${ic('send')}Enviar otra vez</button> <a class="btn sm ghost" href="${callLink(c)}">${ic('phone')}Llamar</a>`:`<button class="btn sm pri" data-act="rec-send" data-k="${k}" data-id="${c.id}">${ic('send')}${c.recSms===k?'Enviar SMS':'Recordar'}</button> <a class="btn sm ghost" href="${callLink(c)}">${ic('phone')}Llamar</a>`):`<span class="muted" style="font-size:12px">Falta el teléfono del paciente: agréguelo en Pacientes.</span>`}
   </div>`}
 function vRecordatorios(){const L=recLists();const man=addDays(today(),1);
   const pend=L.hoy.filter(c=>!c.recHoy).length+L.man.filter(c=>!c.recDia).length;const conf=[...L.hoy,...L.man].filter(c=>c.estado==='Confirmada').length;
@@ -1147,7 +1162,7 @@ function vRecordatorios(){const L=recLists();const man=addDays(today(),1);
     ${kpi({l:'Por enviar',v:pend,f:intf,i:'phone',c:'#f2c879',sub:'Un toque para mandar cada uno',idx:2})}
     ${kpi({l:'Confirmadas',v:conf,f:intf,i:'check',c:'#34d399',sub:'De hoy y mañana',idx:3})}
   </div>
-  <div class="banner rv" style="margin-top:16px"><span class="dot"></span><span>Al tocar <b>Enviar por WhatsApp</b> se abre el chat del paciente con el mensaje ya escrito; solo falta darle enviar. Es gratis. Cada mañana a las 8:00 también llega este resumen al correo de la clínica.</span></div>
+  <div class="banner rv" style="margin-top:16px"><span class="dot"></span><span>Toque <b>Recordar</b>: si el paciente escribió por WhatsApp en las últimas 24 h, el recordatorio sale solo por WhatsApp desde el 712 (gratis). Si no, el botón cambia a <b>Enviar SMS</b>: en el <b>celular de la clínica</b> se abre Mensajes con el número y el texto ya escritos; solo falta darle enviar. El paciente lo recibe del 712 y confirma por WhatsApp con un toque. Cada mañana a las 8:00 también llega este resumen al correo de la clínica.</span></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;margin-top:18px">
     <div><div class="sec-h"><h2>Mañana · ${DOWL[man.getDay()]} ${man.getDate()} ${MES[man.getMonth()]}</h2><span>Recordatorio un día antes</span></div>${L.man.length?L.man.map(c=>recRow(c,'dia')).join(''):'<div class="glass card empty"><b>Sin citas mañana</b>Cuando alguien agende para mañana aparecerá aquí.</div>'}</div>
     <div><div class="sec-h"><h2>Hoy</h2><span>Recordatorio del mismo día</span></div>${L.hoy.length?L.hoy.map(c=>recRow(c,'hoy')).join(''):'<div class="glass card empty"><b>Sin citas pendientes hoy</b></div>'}</div>
@@ -1487,7 +1502,18 @@ document.addEventListener('click',async e=>{const pb=e.target.closest('[data-per
     case 'del':confirmDel(el.dataset.col,id);break;
     case 'delok':closeModal();remove(el.dataset.col,id);break;
     case 'more':S.limit+=60;render();break;
-    case 'rec-send':{const c=byId('citas',id);if(c){const k=el.dataset.k;window.open(recLink(c,k),'_blank','noopener');save('citas',{...c,[k==='dia'?'recDia':'recHoy']:new Date().toISOString()})}break}
+    case 'rec-send':{const c=byId('citas',id);if(c){const k=el.dataset.k;const fld=k==='dia'?'recDia':'recHoy';
+      const sms=()=>{if(isPhoneDev()){location.href=recLink(c,k);save('citas',{...c,[fld]:new Date().toISOString(),recVia:'sms',recSms:''})}
+        else{try{navigator.clipboard.writeText(recText(c,k))}catch(e){}toast('Este paciente no escribió por WhatsApp en las últimas 24 h: el recordatorio va por SMS desde el celular de la clínica (712). Abra la app ahí para enviarlo. Texto copiado.')}};
+      if(c.recSms===k){sms();break}
+      const ch=(S.mode==='live'&&cvKey())?recChat(c):null;
+      if(!ch){sms();break}
+      el.disabled=true;
+      cvCall({op:'send',phone:ch.phone,text:recTextWA(c,k),autor:'recordatorio'}).then(j=>{
+        if(j&&j.ok){save('citas',{...c,[fld]:new Date().toISOString(),recVia:'wa',recSms:''});toast('Recordatorio enviado por WhatsApp ✓ (gratis)')}
+        else{save('citas',{...c,recSms:k});toast(j&&j.error==='sin-whatsapp'?'El WhatsApp aún no está conectado al bot: toque Enviar SMS.':'Este paciente no escribió en las últimas 24 h: WhatsApp no lo deja gratis. Toque Enviar SMS.',true)}
+      }).catch(()=>{save('citas',{...c,recSms:k});toast('Sin conexión con WhatsApp: toque Enviar SMS.',true)})}
+      break}
     case 'rec-undo':{const c=byId('citas',id);if(c){const k=el.dataset.k;const o={...c};delete o[k==='dia'?'recDia':'recHoy'];save('citas',o)}break}
     case 'rec-conf':{const c=byId('citas',id);if(c)save('citas',{...c,estado:'Confirmada'});break}
     case 'new-red':fRed();break;case 'edit-red':fRed(byId('redes',id));break;
@@ -1977,7 +2003,7 @@ function citaRow(c,full){const p=byId('pacientes',c.pacienteId)||{};const col=ES
     <div class="bd"><b>${esc(p.nombre||'Paciente')}</b><small>${esc(sName(c.servicioId))}${doc?' · '+esc(doc.nombre):''}</small>
     ${full?`<div class="x-acts">${c.estado==='Agendada'?`<button class="btn sm" data-act="x-est" data-id="${c.id}" data-e="Confirmada">${ic('check')}Confirmó</button>`:''}${['Agendada','Confirmada'].includes(c.estado)?`<button class="btn sm pri" data-act="x-est" data-id="${c.id}" data-e="Atendida">Ya llegó</button>`:''}
       ${c.estado==='Atendida'&&!vsel?`<button class="btn sm pri" data-act="cobrar" data-id="${c.id}">${ic('cash')}Cobrar</button>`:''}${vsel?'<span class="tag">Cobrada ✓</span>':''}
-      ${tel&&['Agendada','Confirmada'].includes(c.estado)&&c.fecha>=TODAY?`<button class="btn sm ghost" data-act="rec-send" data-id="${c.id}" data-k="${c.fecha===TODAY?'hoy':'dia'}" style="color:#4ade80">${ic('wa')}Recordar</button>`:''}
+      ${tel&&['Agendada','Confirmada'].includes(c.estado)&&c.fecha>=TODAY?`<button class="btn sm ghost" data-act="rec-send" data-id="${c.id}" data-k="${c.fecha===TODAY?'hoy':'dia'}" style="color:#4ade80">${ic('send')}${c.recSms?'Enviar SMS':'Recordar'}</button><a class="btn sm ghost" href="tel:+52${tel.slice(-10)}">${ic('phone')}Llamar</a>`:''}
       <span style="flex:1"></span>${['Agendada','Confirmada'].includes(c.estado)?`<button class="btn sm ghost" data-act="x-est" data-id="${c.id}" data-e="Cancelada">Cancelar</button>`:''}<button class="btn icon ghost" data-act="edit-cita" data-id="${c.id}" aria-label="Editar">${ic('edit')}</button></div>`:''}</div>
     <span class="x-st" style="--c:${col}">${ST_LBL[c.estado]||c.estado}</span></div>`}
 function vAgenda2(){const d=D();const sel=S.selDay||TODAY;const sd=parse(sel);const wk0=addDays(sd,-((sd.getDay()+6)%7));const days=[...Array(7)].map((_,i)=>ymd(addDays(wk0,i)));
