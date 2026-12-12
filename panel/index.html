@@ -2819,6 +2819,8 @@ if(S.view==='publicar')render();
 .hs-f label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .hs-f .full{grid-column:1/-1}
 @media(max-width:560px){.hs-f{grid-template-columns:1fr}}
+.hs-px{margin-top:14px;padding:12px;border-radius:14px;background:rgba(64,212,230,.06);border:1px dashed rgba(64,212,230,.35)}.hs-px b{display:block;font-size:14px}.hs-px small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.hs-px a{color:var(--accent)}
+.hs-pxg{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}.hs-pxg button{flex:none;width:72px;height:120px;border-radius:10px;border:2.5px solid transparent;background:#0b2230 center/cover;cursor:pointer}.hs-pxg button.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(64,212,230,.3)}
 .hs-list{display:flex;flex-direction:column;gap:12px}
 .hs-row{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line);flex-wrap:wrap}
 .hs-row .th{display:flex;gap:4px}.hs-row .th i{width:34px;height:60px;border-radius:7px;background:#0b2230 center/cover;display:block}
@@ -2834,8 +2836,8 @@ const C={teal:'#40d4e6',gold:'#f2c879',ink:'#04121a',navy:'#0b2230',ivory:'#f6f1
 const F={sans:'"Plus Jakarta Sans",system-ui,sans-serif',serif:'Fraunces,Georgia,serif'};
 const SITE='https://sanmiguelcentromedico.vercel.app/img/';
 const STOCK=['fachada-frente.jpg','recepcion.jpg','consulta.jpg','fachada.jpg'].map(f=>({url:SITE+f,stock:true}));
-const ESTILOS={aviso:'Aviso',recuadro:'Recuadro',editorial:'Editorial',minimal:'Minimal',cine:'Cine',vidrio:'Vidrio'};
-const HS=window.HS={tab:'pub',src:'',estilo:'editorial',fotos:[],sel:[true,true,true,true],t:null,nets:{fb:true,ig:true},when:'now',fecha:TODAY,hora:'09:00',busy:false,ai:false,prog:''};
+const ESTILOS={ilustra:'Ilustración',aviso:'Aviso',recuadro:'Recuadro',editorial:'Editorial',minimal:'Minimal',cine:'Cine',vidrio:'Vidrio'};
+const HS=window.HS={tab:'pub',src:'',estilo:'ilustra',fotos:[],sel:[true,true,true,true],t:null,nets:{fb:true,ig:true},when:'now',fecha:TODAY,hora:'09:00',busy:false,ai:false,prog:''};
 const tel=()=>(S.cfg&&(S.cfg.whatsapp||S.cfg.telefono))||'712 434 2542';
 const MESC=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 const TEMA_C={'Cardiología y medicina interna':'Cardiología','Horario de la clínica':'Horario','Aviso general':'Aviso'};
@@ -2880,12 +2882,74 @@ function waPill(ctx,x,y,w,label,col,tcol){ctx.save();rr(ctx,x-w/2,y-62,w,124,62)
 function dateBadge(ctx,f,x,y,s){if(!f)return;const d=parse(f);ctx.save();ctx.translate(x,y);ctx.scale(s,s);rr(ctx,-130,-150,260,300,34);ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=30;ctx.fill();ctx.shadowBlur=0;
   ctx.save();rr(ctx,-130,-150,260,300,34);ctx.clip();ctx.fillStyle=C.teal;ctx.fillRect(-130,-150,260,78);ctx.restore();ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.font=`800 44px ${F.sans}`;ctx.fillText(MESC[d.getMonth()],0,-96);
   ctx.font=`800 150px ${F.sans}`;ctx.fillText(String(d.getDate()),0,68);ctx.font=`700 34px ${F.sans}`;ctx.fillStyle='#0b6b78';ctx.fillText(cap1(DOWL[d.getDay()]),0,124);ctx.restore()}
+/*ART*/
+/* ---------- temas, ilustraciones y fotos sugeridas ---------- */
+const TEMAS={cardio:['Cardiología','cardiology heart doctor stethoscope'],interna:['Medicina interna','doctor consultation stethoscope'],general:['Consulta general','family doctor consultation'],gine:['Ginecología','gynecologist woman doctor'],us:['Ultrasonido','pregnancy ultrasound'],pedia:['Pediatría','pediatrician child doctor'],trauma:['Traumatología','orthopedic doctor knee'],fisio:['Fisioterapia','physiotherapy session'],quiro:['Quiropráctico','chiropractor back adjustment'],nutri:['Nutrición','healthy food nutrition'],psico:['Psicología','psychologist therapy session'],dental:['Odontología','dentist smile dental'],lab:['Laboratorio','blood test laboratory'],farmacia:['Farmacia','pharmacy medicine'],auriculo:['Auriculoterapia','acupuncture therapy'],clinica:['Clínica','medical clinic doctor']};
+function temaKey(){const f=fuentes().find(x=>x.id===HS.src);const s=((f&&f.a&&f.a.tema)||'')+' '+((f&&f.s2&&(f.s2.id+' '+f.s2.nombre+' '+(f.s2.categoria||'')))||'')+' '+((HS.t&&HS.t.titulo)||'');const x=s.toLowerCase();
+  const R=[[/cardio/,'cardio'],[/interna/,'interna'],[/gine|papanic|colpo/,'gine'],[/ultra|obst|doppler/,'us'],[/pedi/,'pedia'],[/trauma|ortop/,'trauma'],[/fisio|terapia f/,'fisio'],[/quiro/,'quiro'],[/nutri/,'nutri'],[/psico/,'psico'],[/dental|odont|dient/,'dental'],[/laborat|sangu|biometr|qu[ií]mica|grupo|examen|perfil/,'lab'],[/farmac/,'farmacia'],[/auricul|acupun/,'auriculo'],[/general|consulta m/,'general']];
+  for(const [r,k] of R)if(r.test(x))return k;return 'clinica'}
+function art(ctx,k,cx,cy,s){const u=s/100;ctx.save();ctx.translate(cx,cy);ctx.lineCap='round';ctx.lineJoin='round';
+  const glow=(c)=>{ctx.shadowColor=c;ctx.shadowBlur=40*u};const W_='#ffffff';
+  const heart=(x,y,z,col)=>{ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.beginPath();ctx.moveTo(0,30);ctx.bezierCurveTo(-55,-5,-45,-55,0,-28);ctx.bezierCurveTo(45,-55,55,-5,0,30);ctx.fillStyle=col;ctx.fill();ctx.restore()};
+  const steth=()=>{ctx.strokeStyle=W_;ctx.lineWidth=7*u;ctx.beginPath();ctx.moveTo(-30*u,-45*u);ctx.quadraticCurveTo(-34*u,10*u,0,12*u);ctx.quadraticCurveTo(34*u,10*u,30*u,-45*u);ctx.stroke();ctx.beginPath();ctx.moveTo(0,12*u);ctx.quadraticCurveTo(0,38*u,24*u,40*u);ctx.stroke();
+    ctx.fillStyle=C.teal;ctx.beginPath();ctx.arc(30*u,40*u,13*u,0,7);ctx.fill();ctx.fillStyle=W_;ctx.beginPath();ctx.arc(30*u,40*u,6*u,0,7);ctx.fill();[-30,30].forEach(x=>{ctx.beginPath();ctx.arc(x*u,-47*u,5*u,0,7);ctx.fillStyle=W_;ctx.fill()})};
+  ctx.globalAlpha=.18;ctx.fillStyle=W_;ctx.beginPath();ctx.arc(0,0,58*u,0,7);ctx.fill();ctx.globalAlpha=1;
+  switch(k){
+   case 'cardio':glow('rgba(255,90,110,.7)');heart(0,4*u,1.25*u,'#ff5a6e');ctx.shadowBlur=0;ctx.strokeStyle=W_;ctx.lineWidth=6*u;ctx.beginPath();ctx.moveTo(-62*u,4*u);ctx.lineTo(-25*u,4*u);ctx.lineTo(-14*u,-20*u);ctx.lineTo(-2*u,28*u);ctx.lineTo(9*u,-8*u);ctx.lineTo(18*u,4*u);ctx.lineTo(62*u,4*u);ctx.stroke();break;
+   case 'interna':case 'general':glow('rgba(64,212,230,.6)');steth();if(k==='interna')heart(0,-14*u,.38*u,'#ff5a6e');break;
+   case 'gine':glow('rgba(255,150,190,.7)');ctx.strokeStyle='#ff9cc0';ctx.lineWidth=10*u;ctx.beginPath();ctx.arc(0,-14*u,26*u,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(0,12*u);ctx.lineTo(0,48*u);ctx.moveTo(-17*u,31*u);ctx.lineTo(17*u,31*u);ctx.stroke();heart(0,-14*u,.42*u,W_);break;
+   case 'us':glow('rgba(64,212,230,.6)');ctx.fillStyle='#0e2c3a';ctx.strokeStyle=W_;ctx.lineWidth=5*u;ctx.beginPath();ctx.roundRect?ctx.roundRect(-52*u,-40*u,104*u,80*u,12*u):ctx.rect(-52*u,-40*u,104*u,80*u);ctx.fill();ctx.stroke();
+     ctx.fillStyle='rgba(64,212,230,.35)';ctx.beginPath();ctx.moveTo(0,-34*u);ctx.arc(0,-34*u,66*u,Math.PI*.33,Math.PI*.67);ctx.closePath();ctx.save();ctx.clip();ctx.fillRect(-52*u,-40*u,104*u,80*u);ctx.restore();
+     ctx.strokeStyle=W_;ctx.lineWidth=4*u;ctx.beginPath();ctx.arc(-2*u,10*u,12*u,Math.PI*.2,Math.PI*1.9);ctx.stroke();ctx.beginPath();ctx.arc(-14*u,-2*u,7*u,0,7);ctx.stroke();break;
+   case 'pedia':glow('rgba(242,200,121,.7)');ctx.fillStyle='#c98b4b';[[-30,-30],[30,-30]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x*u,y*u,15*u,0,7);ctx.fill()});ctx.beginPath();ctx.arc(0,4*u,40*u,0,7);ctx.fill();ctx.shadowBlur=0;
+     ctx.fillStyle='#e8b27a';ctx.beginPath();ctx.ellipse(0,16*u,18*u,13*u,0,0,7);ctx.fill();ctx.fillStyle='#2b1a0e';[[-14,-6],[14,-6]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x*u,y*u,4.5*u,0,7);ctx.fill()});ctx.beginPath();ctx.arc(0,11*u,5*u,0,7);ctx.fill();break;
+   case 'trauma':case 'fisio':glow('rgba(255,255,255,.6)');ctx.save();ctx.rotate(-Math.PI/4);ctx.fillStyle=W_;ctx.fillRect(-38*u,-8*u,76*u,16*u);[-38,38].forEach(x=>[-9,9].forEach(y=>{ctx.beginPath();ctx.arc(x*u,y*u,12*u,0,7);ctx.fill()}));ctx.restore();
+     if(k==='fisio'){ctx.shadowBlur=0;ctx.strokeStyle=C.gold;ctx.lineWidth=5*u;ctx.beginPath();ctx.arc(0,0,52*u,-Math.PI*.15,Math.PI*.45);ctx.stroke();ctx.beginPath();ctx.arc(0,0,52*u,Math.PI*.85,Math.PI*1.45);ctx.stroke()}else{ctx.fillStyle=C.teal;ctx.fillRect(-6*u,-30*u,12*u,60*u);ctx.fillRect(-30*u,-6*u,60*u,12*u)}break;
+   case 'quiro':glow('rgba(255,255,255,.5)');for(let i=0;i<6;i++){const y=(-50+i*19)*u,x=Math.sin(i*.7)*10*u;ctx.fillStyle=i%2?'#e9f7f8':W_;ctx.beginPath();ctx.ellipse(x,y,20*u-i*.6*u,7.5*u,Math.sin(i*.7)*.25,0,7);ctx.fill()}break;
+   case 'nutri':glow('rgba(255,90,90,.6)');ctx.fillStyle='#ff5a5a';ctx.beginPath();ctx.arc(-14*u,8*u,32*u,0,7);ctx.arc(14*u,8*u,32*u,0,7);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#5a3a1a';ctx.lineWidth=5*u;ctx.beginPath();ctx.moveTo(0,-20*u);ctx.lineTo(4*u,-40*u);ctx.stroke();
+     ctx.fillStyle='#4ade80';ctx.beginPath();ctx.ellipse(18*u,-38*u,16*u,8*u,-.5,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(-22*u,-4*u,7*u,12*u,.4,0,7);ctx.fill();break;
+   case 'psico':glow('rgba(167,139,250,.7)');ctx.fillStyle='#a78bfa';ctx.beginPath();ctx.roundRect?ctx.roundRect(-50*u,-42*u,100*u,70*u,26*u):ctx.rect(-50*u,-42*u,100*u,70*u);ctx.fill();ctx.beginPath();ctx.moveTo(-20*u,26*u);ctx.lineTo(-30*u,46*u);ctx.lineTo(0,26*u);ctx.fill();ctx.shadowBlur=0;heart(0,-8*u,.55*u,W_);break;
+   case 'dental':glow('rgba(255,255,255,.7)');ctx.fillStyle=W_;ctx.beginPath();ctx.moveTo(-34*u,-30*u);ctx.bezierCurveTo(-34*u,-55*u,-8*u,-50*u,0,-40*u);ctx.bezierCurveTo(8*u,-50*u,34*u,-55*u,34*u,-30*u);ctx.bezierCurveTo(34*u,-5*u,26*u,10*u,22*u,40*u);ctx.bezierCurveTo(18*u,55*u,8*u,50*u,6*u,30*u);ctx.bezierCurveTo(4*u,18*u,-4*u,18*u,-6*u,30*u);ctx.bezierCurveTo(-8*u,50*u,-18*u,55*u,-22*u,40*u);ctx.bezierCurveTo(-26*u,10*u,-34*u,-5*u,-34*u,-30*u);ctx.fill();ctx.shadowBlur=0;
+     ctx.fillStyle=C.gold;const sp=(x,y,r)=>{ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr2=i%2?r*.35:r;ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}ctx.fill()};sp(42*u,-44*u,14*u);sp(-46*u,10*u,9*u);break;
+   case 'lab':glow('rgba(64,212,230,.6)');ctx.save();ctx.rotate(.35);ctx.strokeStyle=W_;ctx.lineWidth=6*u;ctx.beginPath();ctx.moveTo(-14*u,-50*u);ctx.lineTo(-14*u,30*u);ctx.arc(0,30*u,14*u,Math.PI,0,true);ctx.lineTo(14*u,-50*u);ctx.stroke();ctx.fillStyle='#ff5a6e';ctx.beginPath();ctx.moveTo(-11*u,0);ctx.lineTo(-11*u,30*u);ctx.arc(0,30*u,11*u,Math.PI,0,true);ctx.lineTo(11*u,0);ctx.fill();ctx.fillStyle=W_;ctx.fillRect(-20*u,-54*u,40*u,8*u);ctx.restore();
+     ctx.fillStyle='#ff5a6e';ctx.beginPath();ctx.moveTo(42*u,-30*u);ctx.quadraticCurveTo(56*u,-8*u,42*u,0);ctx.quadraticCurveTo(28*u,-8*u,42*u,-30*u);ctx.fill();break;
+   case 'farmacia':glow('rgba(64,212,230,.6)');ctx.save();ctx.rotate(-.6);ctx.fillStyle=W_;ctx.beginPath();ctx.arc(-24*u,0,22*u,Math.PI/2,Math.PI*1.5);ctx.lineTo(0,-22*u);ctx.lineTo(0,22*u);ctx.fill();ctx.fillStyle=C.teal;ctx.beginPath();ctx.arc(24*u,0,22*u,-Math.PI/2,Math.PI/2);ctx.lineTo(0,22*u);ctx.lineTo(0,-22*u);ctx.fill();ctx.restore();break;
+   case 'auriculo':glow('rgba(242,200,121,.6)');ctx.strokeStyle=W_;ctx.lineWidth=8*u;ctx.beginPath();ctx.moveTo(-6*u,44*u);ctx.bezierCurveTo(-30*u,40*u,-34*u,10*u,-22*u,-10*u);ctx.bezierCurveTo(-12*u,-48*u,36*u,-46*u,34*u,-8*u);ctx.bezierCurveTo(32*u,14*u,10*u,14*u,10*u,30*u);ctx.stroke();ctx.fillStyle=C.gold;[[2,-24],[14,-10],[-8,4],[0,20]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x*u,y*u,5*u,0,7);ctx.fill()});break;
+   default:glow('rgba(64,212,230,.6)');ctx.fillStyle=W_;ctx.beginPath();ctx.moveTo(0,-52*u);ctx.lineTo(42*u,-36*u);ctx.lineTo(38*u,12*u);ctx.quadraticCurveTo(26*u,42*u,0,54*u);ctx.quadraticCurveTo(-26*u,42*u,-38*u,12*u);ctx.lineTo(-42*u,-36*u);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=C.teal;ctx.fillRect(-8*u,-26*u,16*u,52*u);ctx.fillRect(-26*u,-8*u,52*u,16*u)}
+  ctx.restore()}
+function deco(ctx,seed){ctx.save();for(let i=0;i<14;i++){const x=(Math.sin(i*91.7+seed)*.5+.5)*W,y=(Math.cos(i*37.3+seed)*.5+.5)*H*.9;ctx.globalAlpha=.10+.08*(i%3);ctx.strokeStyle=i%2?C.teal:C.gold;ctx.lineWidth=5;const r=10+(i*7)%22;
+  if(i%3===0){ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke()}else{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke()}}ctx.restore()}
+function bgArt(ctx){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b3a4a');g.addColorStop(.55,'#082231');g.addColorStop(1,'#04121a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const r=ctx.createRadialGradient(W/2,H*.36,0,W/2,H*.36,W*.75);r.addColorStop(0,'rgba(64,212,230,.38)');r.addColorStop(1,'rgba(64,212,230,0)');ctx.fillStyle=r;ctx.fillRect(0,0,W,H)}
+/* fotos sugeridas (Pexels) */
+const PX=window.PX={estado:null,key:'',fotos:[],loading:false,err:''};
+async function pxCall(body){const r=await fetch(AG_URL_UP,{method:'POST',body:JSON.stringify({op:'fotos',key:hkey(),...body})});return r.json()}
+async function pxEstado(){if(S.mode!=='live'){PX.estado='demo';return}try{const j=await pxCall({accion:'estado'});PX.estado=j.ok&&j.configurado?'ok':'sin'}catch(e){PX.estado='err'}if(PX.estado==='ok')pxBuscar();else render()}
+async function pxBuscar(){const k=temaKey();if(PX.key===k&&PX.fotos.length)return;PX.key=k;PX.loading=true;PX.fotos=[];render();
+  try{const j=await pxCall({accion:'buscar',q:TEMAS[k][1]});PX.fotos=j.ok?j.fotos:[];PX.err=j.ok?'':j.error}catch(e){PX.err='Sin conexión'}PX.loading=false;render()}
+async function pxUsar(id){const f=PX.fotos.find(x=>String(x.id)===String(id));if(!f)return;if(HS.fotos.length>=4){toast('Máximo 4 fotos: quita una primero.',true);return}
+  const ya=HS.fotos.findIndex(x=>x.px===f.id);if(ya>=0){HS.fotos.splice(ya,1);render();return}
+  toast('Trayendo foto…');try{const j=await pxCall({accion:'img',url:f.src});if(!j.ok)throw 0;HS.fotos.push({url:j.data,px:f.id,autor:f.autor});render()}catch(e){toast('No se pudo traer esa foto.',true)}}
+function pxBox(){const k=temaKey();const nom=TEMAS[k][0];
+  if(PX.estado==='sin')return `<div class="hs-px"><b>📸 Fotos sugeridas de ${esc2(nom)}</b><small>Falta conectar Pexels (fotos gratis). Pega aquí la clave de pexels.com/api:</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="x-in" id="px-key" placeholder="Clave de la API de Pexels" autocomplete="off" style="flex:1;min-width:200px"><button class="btn pri" data-hs="pxkey">Guardar</button></div></div>`;
+  if(PX.estado!=='ok')return '';
+  return `<div class="hs-px"><b>📸 Fotos sugeridas de ${esc2(nom)}</b><small>Toca las que te gusten (hasta 4). Fotos gratis de <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</small>
+   <div class="hs-pxg">${PX.loading?'<span class="muted">Buscando…</span>':PX.fotos.map(f=>`<button data-hs="px" data-id="${f.id}" class="${HS.fotos.some(x=>x.px===f.id)?'on':''}" style="background-image:url('${esc2(f.thumb)}')" title="${esc2(f.alt||'')} · ${esc2(f.autor)}"></button>`).join('')||`<span class="muted">${esc2(PX.err||'Sin resultados')}</span>`}</div></div>`}
+
 function tiny(img){const c=document.createElement('canvas');c.width=54;c.height=96;cover(c.getContext('2d'),img,0,0,54,96);return c}
 /* slide: 0 portada, 1 detalle, 2 dato, 3 cierre */
 function drawSlide(ctx,st,k,img,t,n){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=C.ink;ctx.fillRect(0,0,W,H);
   const lines={0:[t.kick,t.titulo,t.sub],1:['',t.detalle,t.sub],2:['',t.dato,t.datoSub],3:['',t.cierre,'WhatsApp '+tel()]}[k];
   const num=`0${k+1} / 0${n}`;const isEnd=k===3;
-  if(st==='aviso'){cover(ctx,img,0,0,W,H,1.02);grad(ctx,H*.35,H,0,.92);grad(ctx,0,320,.55,0);logo(ctx,W/2,200,70);
+  if(st==='ilustra'){bgArt(ctx);deco(ctx,k*3+1);logo(ctx,W/2,170,58);
+    const tk=temaKey();const ay=k===2?H*.3:H*.34;art(ctx,tk,W/2,ay,k===2?380:500);
+    if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W-190,470,.8);
+    txt(ctx,lines[0]||TEMAS[tk][0],{x:W/2,y:H*.6,size:36,w:800,upper:true,ls:7,color:C.gold});
+    const y=txt(ctx,lines[1],{max:3,x:W/2,y:H*.6+120,size:k===2?170:104,w:800,maxW:940,lh:1.04});
+    txt(ctx,lines[2],{x:W/2,y:y+86,size:44,w:600,maxW:900,color:'#d6f3f6'});
+    txt(ctx,'San Miguel Centro Médico · Chapa de Mota',{x:W/2,y:H-90,size:30,w:600,color:'rgba(255,255,255,.7)',shadow:false});
+    if(isEnd)waPill(ctx,W/2,H*.86,720,'Escríbenos 📲')}
+  else if(st==='aviso'){cover(ctx,img,0,0,W,H,1.02);grad(ctx,H*.35,H,0,.92);grad(ctx,0,320,.55,0);logo(ctx,W/2,200,70);
     if(k===0&&t.fecha)dateBadge(ctx,t.fecha,W-210,560,.9);
     txt(ctx,lines[0],{x:W/2,y:H*.66,size:40,w:700,upper:true,ls:6,color:C.gold});
     const y=txt(ctx,lines[1],{max:3,x:W/2,y:H*.66+110,size:k===2?150:112,w:800,upper:true,maxW:960,lh:1.02});
@@ -2939,8 +3003,8 @@ function vHist(){if(!HS.src){const fs=fuentes();const nuevo=fs.find(f=>f.id.star
     <div class="hs-src">${fs.map(f=>`<button class="${HS.src===f.id?'on':''}" data-hs="src" data-id="${esc2(f.id)}"><span class="e">${f.e}</span><span style="min-width:0"><b>${esc2(f.t)}</b><small>${esc2(short(f.s,70))}</small></span>${f.id!=='libre'?(tieneHist(f.id)?'<span class="tag2 ok">✓ ya tiene</span>':f.id.startsWith('aviso:')?'<span class="tag2">Nuevo</span>':''):''}</button>`).join('')}</div></div>
    <div class="hs-card"><div class="x-step" style="margin-top:0"><i>2</i>Fotos</div>
     <div class="hs-photos">${(HS.fotos.length?HS.fotos:STOCK).map((f,i)=>`<div class="hs-ph" style="background-image:url('${f.url}')">${HS.fotos.length?`<button class="rm" data-hs="rmfoto" data-i="${i}">✕</button>`:''}</div>`).join('')}
-     ${HS.fotos.length<4?`<label class="hs-add">＋<input type="file" id="hs-file" accept="image/*" multiple hidden></label>`:''}</div>
-    <p class="muted" style="font-size:12.5px;margin:8px 0 0">${HS.fotos.length?'Se usan en orden: una por historia.':'Por ahora usa fotos de la clínica. Toca ＋ para usar las tuyas (hasta 4).'}</p></div>
+     ${HS.fotos.length<4?`<label class="hs-add">＋<input type="file" id="hs-file" accept="image/*" multiple hidden></label>`:''}</div>${pxBox()}
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">${HS.estilo==='ilustra'?'El estilo Ilustración no necesita fotos: usa el dibujo del tema. Para fotos, elige otro estilo.':HS.fotos.length?'Se usan en orden: una por historia.':'Por ahora usa fotos de la clínica. Toca ＋ para usar las tuyas o elige de las sugeridas.'}</p></div>
    <div class="hs-card"><div class="x-step" style="margin-top:0"><i>3</i>Textos</div>
     <div class="hs-f">
      <label>Arriba (chiquito)<input class="x-in" data-ht="kick" value="${esc2(t.kick)}" maxlength="40"></label>
@@ -2973,7 +3037,7 @@ function vHist(){if(!HS.src){const fs=fuentes();const nuevo=fs.find(f=>f.id.star
 const _pub=RENDER.publicar;
 RENDER.publicar=()=>{const n=fuentes().filter(f=>f.id.startsWith('aviso:')&&!tieneHist(f.id)).length;
   const tabs=`<div class="hs-tabs rv" style="--i:0"><button class="${HS.tab==='pub'?'on':''}" data-hs="tab" data-k="pub">📝 Publicaciones</button><button class="${HS.tab==='hist'?'on':''}" data-hs="tab" data-k="hist">⏱️ Historias${n?`<span class="bd">${n}</span>`:''}</button></div>`;
-  if(HS.tab==='hist'){setTimeout(drawAll,0);return tabs+vHist()}return tabs+_pub()};
+  if(HS.tab==='hist'){if(PX.estado===null){PX.estado='...';setTimeout(pxEstado,0)}setTimeout(drawAll,0);return tabs+vHist()}return tabs+_pub()};
 /* ---------- acciones ---------- */
 function readT(){document.querySelectorAll('[data-ht]').forEach(i=>{if(HS.t)HS.t[i.dataset.ht]=i.value})}
 function rerender(){readT();render()}
@@ -3010,7 +3074,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!
   if(a!=='tab')readT();
   switch(a){
    case 'tab':HS.tab=b.dataset.k;render();break;
-   case 'src':HS.src=b.dataset.id;autoText();render();break;
+   case 'src':HS.src=b.dataset.id;autoText();render();if(PX.estado==='ok')pxBuscar();break;
+   case 'px':pxUsar(b.dataset.id);break;
+   case 'pxkey':(async()=>{const v=(document.getElementById('px-key')||{}).value||'';if(!v.trim()){toast('Pega la clave.',true);return}try{const j=await pxCall({accion:'clave',pexels:v.trim()});if(j.ok){toast('Pexels conectado ✓');PX.estado='ok';pxBuscar()}else toast(j.error||'No se pudo.',true)}catch(e){toast('Sin conexión.',true)}})();break;
    case 'estilo':HS.estilo=b.dataset.k;rerender();break;
    case 'sel':HS.sel[+b.dataset.k]=!HS.sel[+b.dataset.k];rerender();break;
    case 'net':HS.nets[b.dataset.k]=!HS.nets[b.dataset.k];rerender();break;
